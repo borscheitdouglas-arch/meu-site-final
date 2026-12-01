@@ -45,6 +45,21 @@ def main() -> None:
         assert page.locator("#cart-root a[href^='mailto:']").count() == 0
         assert page.get_by_role("button", name="Finalizar compra").count() == 0
         print("PASS: peça pendente apresenta aviso, sem WhatsApp ou checkout inerte")
+        # A compra individual continua acessível sem alterar o carrinho misto.
+        cart_with([{"id": "camiseta-salve-regina", "variant": "G", "qty": 1},
+                   {"id": "caneca-salve-regina-preta", "variant": "unico", "qty": 1}])
+        individual = page.get_by_role("link", name="Comprar 1 unidade separadamente →")
+        expect(individual).to_have_count(1, timeout=12000)
+        expect(individual).to_have_attribute("href", "/pages/checkout-salve-regina.html?size=G")
+        assert page.evaluate("JSON.parse(localStorage.getItem('douglasShopCart_v2')).length") == 2
+        print("PASS: carrinho misto preservado e produto autorizado tem compra individual")
+
+        # Botão sem SKU deve levar à escolha da variação.
+        page.goto(BASE + "/pages/loja.html", wait_until="domcontentloaded")
+        page.wait_for_function("Boolean(window.Cart)")
+        page.locator('[data-cart-buy="camiseta-cor-iesu-sacratissimum"]').click()
+        expect(page).to_have_url(re.compile(r"/pages/produto-camiseta-cor-iesu-sacratissimum.html"), timeout=12000)
+        print("PASS: botão da camiseta abre seleção de cor e tamanho")
         browser.close()
 
 
