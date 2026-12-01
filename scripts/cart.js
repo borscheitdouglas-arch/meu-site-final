@@ -142,6 +142,9 @@
       link.href = '/pages/loja.html#catalogo';
       section.append(link);target.append(section);return;
     }
+    const allReady = ready && cart.every(item => readySkus.has(findVariant(catalog.get(item.id),item.variant)?.sku));
+    const combined = cart.length > 1 || cart[0].qty > 1;
+    const combinedAllowed = multiReady && cart.every(item => !/^cor-iesu-/.test(findVariant(catalog.get(item.id),item.variant)?.sku || ''));
     let knownTotal = 0, hasPending = false;
     const wrap = make('div','cart-checkout-layout');
     const list = make('div','cart-items');
@@ -194,6 +197,13 @@
       const remove=makeButton('Remover',()=>updateQty(item.id,item.variant,0));
       remove.className='cart-remove';
       qty.append(minus,amount,plus,remove);content.append(qty);
+      if (ready && readySkus.has(variant.sku) && combined && (!allReady || !combinedAllowed)) {
+        const buyOne = make('a','cart-terms-link','Comprar 1 unidade separadamente →');
+        buyOne.href = item.id === 'camiseta-salve-regina'
+          ? '/pages/checkout-salve-regina.html?size=' + encodeURIComponent(variant.code)
+          : '/pages/checkout-salve-regina.html?sku=' + encodeURIComponent(variant.sku);
+        content.append(buyOne,make('p','cart-state','Compra individual, com frete próprio. Revise o carrinho antes de comprar novamente.'));
+      }
       row.append(img,content);list.append(row);
     }
     const aside = make('aside','cart-summary');
@@ -280,8 +290,8 @@
         ? 'O pagamento está temporariamente indisponível. Seus produtos permanecem no carrinho; tente novamente mais tarde.'
         : unavailable.length
           ? 'Alguns produtos deste carrinho ainda não estão liberados para pagamento. Para comprar os demais, remova temporariamente os itens indicados como sob consulta.'
-          : checkoutForMultiple && cart.some(item=>item.id==='camiseta-cor-iesu-sacratissimum')
-            ? 'A sacola guarda as quantidades escolhidas da Cor Iesu. Para duas ou mais peças, o frete conjunto ainda precisa ser homologado; o pagamento automático segue disponível somente para uma peça por pedido.'
+          : checkoutForMultiple && cart.some(item=>/^cor-iesu-/.test(findVariant(catalog.get(item.id),item.variant)?.sku||''))
+            ? 'O frete conjunto da coleção Cor Iesu ainda precisa ser validado. Você pode comprar uma unidade separadamente pelos links de cada produto acima.'
           : checkoutForMultiple && !multiReady
             ? 'O pagamento de várias unidades ou produtos juntos ainda não está habilitado. Ajuste o carrinho para uma unidade por pedido.'
             : 'Não foi possível liberar o pagamento deste carrinho agora. Revise os itens ou tente novamente.';
@@ -334,9 +344,12 @@
   }
   async function checkReady() {
     try {
-      const res=await fetch(API+'/api/checkout/live/readiness',{
-        cache:'no-store',mode:'cors',signal:AbortSignal.timeout(8000)
-      });
+      const controller=new AbortController();
+      const timeout=setTimeout(()=>controller.abort(),8000);
+      let res;
+      try { res=await fetch(API+'/api/checkout/live/readiness',{
+        cache:'no-store',mode:'cors',signal:controller.signal
+      }); } finally { clearTimeout(timeout); }
       if (!res.ok) return false;
       const body=await res.json();
       readySkus=new Set(Array.isArray(body?.availableSkus)
@@ -392,6 +405,12 @@
         const variant=button.dataset.cartVariant ||
           button.closest('.shop-product-card')?.querySelector('[data-cart-size]')?.value;
         const goCart=button.hasAttribute('data-cart-buy');
+        // Produtos com cor/tamanho a escolher não têm SKU no botão da vitrine.
+        // Abra a ficha em vez de tentar adicionar uma variação indefinida.
+        if(goCart && !variant){
+          const detail=button.closest('.shop-product-card')?.querySelector('a.shop-product-image[href]');
+          if(detail){ window.location.assign(detail.href); return; }
+        }
         const added=add(button.dataset.cartAdd || button.dataset.cartBuy,variant);
         if(goCart && added) window.location.assign('/pages/cart.html');
       });
