@@ -266,14 +266,24 @@ def responsive_checks(browser, base, name):
         assert box["y"] + box["height"] <= height + 1
         assert dialog.evaluate("el => el.scrollWidth <= el.clientWidth")
         assert page.locator(".sc-content").evaluate("el => el.scrollWidth <= el.clientWidth")
-        expect(page.get_by_role("button", name="Continuar gratuitamente", exact=True)).to_be_in_viewport(ratio=1)
-        expect(page.locator('.sc-youtube-link')).to_be_in_viewport(ratio=1)
+        # O diálogo inteiro deve rolar, sem comprimir o formulário.
+        assert page.locator(".sc-content").evaluate("el => el.scrollHeight <= el.clientHeight + 1")
+        assert page.locator(".sc-frame").evaluate("el => el.scrollHeight <= el.clientHeight + 1")
+        for selector in (".sc-primary", ".sc-free", ".sc-youtube-link"):
+            control = page.locator(selector)
+            control.scroll_into_view_if_needed()
+            expect(control).to_be_in_viewport(ratio=1)
+        dialog.evaluate("el => el.scrollTop = 0")
         page.screenshot(path=str(ARTIFACTS / f"{name}-{width}.png"), animations="disabled")
         page.get_by_role("radio", name="Outro valor").check()
         page.get_by_label("Qual valor deseja oferecer?").fill("8,50")
         page.get_by_role("button", name="Contribuir via PIX e baixar").click()
         expect(page.locator(".sc-pix-amount")).to_contain_text("8,50")
-        expect(page.get_by_role("button", name="Continuar gratuitamente", exact=True)).to_be_in_viewport(ratio=1)
+        assert page.locator(".sc-content").evaluate("el => el.scrollHeight <= el.clientHeight + 1")
+        for selector in (".sc-qr", ".sc-copy", ".sc-free"):
+            control = page.locator(selector)
+            control.scroll_into_view_if_needed()
+            expect(control).to_be_in_viewport(ratio=1)
         page.wait_for_function("document.querySelector('.sc-qr').complete && document.querySelector('.sc-qr').naturalWidth > 0")
         page.screenshot(path=str(ARTIFACTS / f"{name}-{width}-pix.png"), animations="disabled")
         finish_download(page, href)
