@@ -117,12 +117,44 @@
 @keyframes sc-exit { to { opacity: 0; transform: translateY(5px); } }
 @keyframes sc-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes sc-backdrop-out { to { opacity: 0; } }
+/* Em telas pequenas, todo o diálogo rola como uma única área.
+   O rodapé não pode comprimir ou esconder o formulário de PIX. */
+@media (max-width: 768px), (max-height: 700px) {
+  .score-contribution {
+    box-sizing: border-box;
+    width: min(540px, calc(100% - 20px));
+    max-height: calc(100vh - 20px);
+    max-height: calc(100dvh - 20px);
+    padding: 7px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .score-contribution .sc-frame {
+    display: block;
+    max-height: none;
+    padding: 16px 12px;
+  }
+  .score-contribution .sc-content {
+    min-height: auto;
+    overflow: visible;
+    overscroll-behavior: auto;
+  }
+  .score-contribution .sc-ornament svg { height: 32px; }
+  .score-contribution .sc-eyebrow { margin: 5px 0 4px; }
+  .score-contribution h2 { font-size: clamp(24px, 6.5vw, 29px); }
+  .score-contribution .sc-score-name { margin: 7px 0 10px; }
+  .score-contribution #sc-description { margin-bottom: 12px; line-height: 1.5; }
+  .score-contribution legend { margin-bottom: 7px; }
+  .score-contribution .sc-options { gap: 6px; }
+  .score-contribution .sc-primary { margin-top: 10px; }
+  .score-contribution .sc-separator { margin: 7px 0; }
+  .score-contribution #sc-voluntary { margin-top: 9px; line-height: 1.5; }
+  .score-contribution .sc-youtube { margin-top: 10px; padding-top: 10px; }
+  .score-contribution .sc-youtube h3 { font-size: 18px; }
+}
 @media (max-width: 480px) {
-  .score-contribution { width: calc(100% - 20px); max-height: calc(100dvh - 20px); padding: 7px; }
-  .score-contribution .sc-frame { padding: 18px 12px; max-height: calc(100vh - 36px); max-height: calc(100dvh - 36px); }
-  .score-contribution h2 { font-size: 29px; }
-  .score-contribution .sc-options { grid-template-columns: repeat(2, 1fr); }
-  .score-contribution #sc-description { margin-bottom: 16px; }
+  .score-contribution .sc-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .score-contribution[open], .score-contribution.sc-closing, .score-contribution::backdrop, .score-contribution.sc-closing::backdrop, .score-contribution .sc-custom { animation: none; }
