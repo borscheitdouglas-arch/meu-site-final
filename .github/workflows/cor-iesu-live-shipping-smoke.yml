@@ -1,4 +1,4 @@
-name: Cor Iesu — 44 variacoes e frete real sem cobranca
+name: Loja — frete real em todas as famílias de produtos sem cobrança
 on:
   workflow_dispatch:
   push:
@@ -41,4 +41,22 @@ jobs:
               assert data.get('options') and any(o.get('isActive') and o.get('shippingCost',-1)>=0 for o in data['options'])
               assert '5691' not in json.dumps(data) and 'D000007' not in json.dumps(data)
               print(sku+': cotacao real retornada, sem pagamento ou rascunho.')
+          # Consultas públicas de entrega, sem pedido, cobrança ou dados pessoais.
+          for sku in ('salve-regina-preta-g','caneca-salve-regina-preta','caneca-salve-regina-pb',
+                      'ecobag-salve-regina-m','cor-iesu-bone-preto','cor-iesu-bone-azul-escuro',
+                      'cor-iesu-ecobag-m','cor-iesu-ecobag-g'):
+              body=json.dumps({'zipCode':'01001000','sku':sku}).encode()
+              req=urllib.request.Request(base+'/api/shipping/preview',data=body,headers={**hdr,'Content-Type':'application/json'},method='POST')
+              with urllib.request.urlopen(req,timeout=24) as response:
+                  data=json.load(response)
+              assert data.get('sku')==sku and data.get('checkoutEnabled') is False,sku
+              assert any(o.get('isActive') and o.get('shippingCost',-1)>=0 for o in data.get('options',[])),sku
+              print(sku+': frete real disponível, sem cobrança.',flush=True)
+          body=json.dumps({'zipCode':'01001000','items':[{'sku':'salve-regina-preta-g','quantity':2},{'sku':'caneca-salve-regina-preta','quantity':1}]}).encode()
+          req=urllib.request.Request(base+'/api/shipping/cart-preview',data=body,headers={**hdr,'Content-Type':'application/json'},method='POST')
+          with urllib.request.urlopen(req,timeout=24) as response:
+              data=json.load(response)
+          assert data.get('checkoutEnabled') is False
+          assert any(o.get('isActive') and o.get('shippingCost',-1)>=0 for o in data.get('options',[]))
+          print('Carrinho misto Salve Regina: frete real disponível, sem cobrança.',flush=True)
           PY
