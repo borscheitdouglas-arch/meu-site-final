@@ -5,6 +5,9 @@ on:
     paths:
       - "scripts/cart.js"
       - "pages/cart.html"
+      - "pages/loja.html"
+      - "styles/storefront*.css"
+      - "styles/store-cart*.css"
       - "tools/test_checkout_button.py"
       - ".github/workflows/checkout-button-e2e.yml"
   workflow_dispatch:
