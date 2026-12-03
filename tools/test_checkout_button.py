@@ -20,7 +20,8 @@ def main() -> None:
                 body=json.dumps({
                     "checkoutEnabled": True,
                     "multiCheckoutEnabled": True,
-                    "availableSkus": ["salve-regina-preta-g"]
+                    "availableSkus": ["salve-regina-preta-g", "cor-iesu-bone-preto",
+                                      "cor-iesu-bone-azul-escuro", "cor-iesu-ecobag-m", "cor-iesu-ecobag-g"]
                 }))
 
         page.route("**/api/checkout/live/readiness", readiness)
@@ -53,6 +54,38 @@ def main() -> None:
         expect(individual).to_have_attribute("href", "/pages/checkout-salve-regina.html?size=G")
         assert page.evaluate("JSON.parse(localStorage.getItem('douglasShopCart_v2')).length") == 2
         print("PASS: carrinho misto preservado e produto autorizado tem compra individual")
+
+        # Cada acessório liberado deve aceitar CEP e consultar o SKU correto.
+        expected_skus = []
+        def quote(route):
+            payload = route.request.post_data_json
+            expected_skus.append(payload["sku"])
+            route.fulfill(status=200, content_type="application/json",
+                headers={"access-control-allow-origin": "*"},
+                body=json.dumps({"sku": payload["sku"], "zipCode": payload["zipCode"],
+                    "provisional": True, "checkoutEnabled": False,
+                    "options": [{"id": "test", "name": "Transportadora de teste",
+                        "isActive": True, "shippingCost": 12.5, "deliveryTime": 4}]}))
+        page.route("**/api/shipping/preview", quote)
+        for product, variant, sku in [
+            ("bone-cor-iesu-sacratissimum", "preto", "cor-iesu-bone-preto"),
+            ("bone-cor-iesu-sacratissimum", "azul-escuro", "cor-iesu-bone-azul-escuro"),
+            ("ecobag-cor-iesu-sacratissimum", "M", "cor-iesu-ecobag-m"),
+            ("ecobag-cor-iesu-sacratissimum", "G", "cor-iesu-ecobag-g"),
+        ]:
+            cart_with([{"id": product, "variant": variant, "qty": 1}])
+            expect(page.get_by_role("link", name=re.compile("Finalizar compra com InfinitePay"))).to_be_visible(timeout=12000)
+            page.locator(".cart-shipping-form input[name=zipCode]").fill("01001000")
+            page.get_by_role("button", name="Consultar frete").click()
+            expect(page.get_by_text("Transportadora de teste", exact=True)).to_be_visible(timeout=12000)
+            assert expected_skus[-1] == sku
+        print("PASS: quatro acessórios consultam frete pelo SKU correto")
+
+        cart_with([{"id": "bone-cor-iesu-sacratissimum", "variant": "preto", "qty": 2}])
+        expect(page.get_by_text("Para produtos Cor Iesu, calcule o frete", exact=False)).to_be_visible(timeout=12000)
+        expect(page.get_by_role("link", name="Comprar 1 unidade separadamente →")).to_be_visible(timeout=12000)
+        assert page.locator(".cart-shipping-form").count() == 0
+        print("PASS: pedidos Cor Iesu não homologados orientam compra individual sem cotação inválida")
 
         # Botão sem SKU deve levar à escolha da variação.
         page.goto(BASE + "/pages/loja.html", wait_until="domcontentloaded")
