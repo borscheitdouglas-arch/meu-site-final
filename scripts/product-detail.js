@@ -19,7 +19,7 @@
     "paragraphs": [
       "O Sagrado Coração de Jesus expressa o amor de Cristo pela humanidade. Nesta criação, a cruz, as chamas e a coroa de espinhos aparecem em duas composições complementares: um medalhão refinado na frente e uma gravura gótica ampla nas costas.",
       "Confeccionada em 100% algodão fio 30.1 penteado, a camiseta possui modelagem unissex, toque macio e tecido respirável para o cotidiano. Escolha sua cor entre as 11 opções da galeria e selecione o tamanho desejado.",
-      "Esta edição apresenta estampas fixas na frente e nas costas, com impressão DTF. Preço único de R$ 109,90 em todas as 11 cores e nos tamanhos P, M, G e GG, mais o frete calculado no checkout. Produção sob demanda com conferência manual das opções antes de fabricar."
+      "Esta edição apresenta estampas fixas na frente e nas costas, com impressão DTF. Preço único de R$ 109,90 em todas as 11 cores e nos tamanhos P, M, G e GG, mais o frete calculado no checkout. Produção sob demanda, conforme as opções selecionadas no pedido."
     ],
     "features": [
       "Composição: 100% algodão fio 30.1 penteado.",
@@ -550,7 +550,7 @@
           Number.isInteger(item.deliveryTime) && item.deliveryTime>=0 && item.deliveryTime<=365);
         if(!choices.length)throw Error('sem_frete');
         status.textContent=data.provisional===true?
-          'Simulação orientativa para '+units+' unidade(s), sujeita à confirmação da embalagem:':
+          'Estimativa de entrega para '+units+' unidade(s):':
           'Opções estimadas para '+units+' unidade(s):';
         choices.forEach(item=>{
           const quote=el('p','shop-single-quote-line',
@@ -560,13 +560,13 @@
           results.append(quote);
         });
         results.append(el('p','',
-          (data.provisional===true?'Estimativa de frete: o checkout reconfirma o valor e a loja confere a embalagem na produção. ':'')+
+          (data.provisional===true?'Estimativa de frete: confira o valor final antes de pagar. ':'')+
           'Valores sujeitos a reconferência. O prazo de fabricação não está incluído.'));
       } catch(err) {
         if(turn!==serial)return;
         const reason=({
           shipping_product_unverified:'Esta variação ainda não tem dados de transporte confirmados.',
-          unavailable_product:'O cadastro de produção e envio desta peça ainda está em validação.',
+          unavailable_product:'Produto temporariamente indisponível.',
           shipping_not_configured:'A configuração do frete está incompleta.',
           shipping_provider_unavailable:'A transportadora não retornou uma cotação.',
           shipping_package_unverified:'O pacote deste pedido ainda não foi validado.',
@@ -618,13 +618,13 @@
     ]:[];
     let chosenColor='marrom',showSelectedPhoto=null,syncColorFromGallery=()=>{},refreshColorChoices=()=>{};
     const isEcobag=product.category==='ecobags';
-    const statusText=isBook?'Disponível nas lojas parceiras':isPreparation?'Em preparação · não disponível para compra':'Produção sob demanda';
+    const statusText=isBook?'Disponível em outras lojas':isPreparation?'Em preparação · não disponível para compra':'Produção sob demanda';
     const productStatus=el('span','shop-single-status',statusText);
     summary.append(productStatus);
     let variant=null,select=null;
     const price=el('p','shop-single-price');
     const priceNote=el('p','shop-single-price-note',
-      isBook?'Preço e frete informados pela loja parceira.':
+      isBook?'Preço e frete informados pela plataforma escolhida.':
       isPreparation?(product.priceStatus==='defined'?'Preço regular informado para o lançamento. A compra ainda não está disponível.':'Preço previsto, sujeito à confirmação antes do lançamento. Compra ainda indisponível.'):
       'Preço por unidade · frete confirmado antes do pagamento.');
     // Ficha comercial uniforme: o preço mantém a variação e a origem de dados do produto.
@@ -635,7 +635,7 @@
     // Detalhes e descrições completas ficam abaixo da área de compra.
     if(isBook)summary.append(el('p','shop-single-excerpt',description));
     if(isBook){
-      price.textContent='Consulte o valor nas lojas parceiras';
+      price.textContent='Consulte o valor nas plataformas indicadas';
       const shops=el('div','shop-single-partners');
       (product.retailers||[]).forEach(item=>{
         try {
@@ -983,7 +983,7 @@
     }
     const trust=el('div','shop-single-trust');
     if(isBook)trust.append(el('p','',
-      'O pedido, pagamento e entrega do livro são responsabilidade da loja parceira.'));
+      'O pedido, pagamento e entrega do livro são de responsabilidade da plataforma escolhida.'));
     trust.append(link('Informações de entrega e trocas','/pages/condicoes-da-loja.html'));
     summary.append(trust);
     const productGallery=gallery(
@@ -1018,7 +1018,7 @@
     if(detail.note)desc.append(el('p','shop-single-muted',detail.note));
     const infoBox=el('div','shop-single-specifications-block');infoBox.append(el('h2','','Informações'));
     infoBox.append(specs(isBook?{
-      'Categoria':product.category,'Formato':product.format,'Autor':product.author,'Venda':'Parceiros externos'
+      'Categoria':product.category,'Formato':product.format,'Autor':product.author,'Venda':'Plataformas indicadas'
     }:{
       'Coleção':isCorIesuProduct?'Cor Iesu Sacratissimum':'Salve Regina','Categoria':detail.type||product.category,
       'Material':detail.material||'A confirmar','Acabamento':detail.finish||'A confirmar',
