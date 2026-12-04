@@ -252,8 +252,8 @@ form.addEventListener('submit',async event=>{
     // O servidor só marca o pedido como aguardando pagamento após criar
     // e salvar o link seguro, e não cobra pelo formulário do nosso site.
     const details={
-      infinitepay_auth_failed:'A InfinitePay não autorizou a integração da loja. Não foi possível abrir o pagamento. Avise o responsável pela loja.',
-      infinitepay_request_rejected:'A InfinitePay recusou a solicitação de pagamento. O frete e o total foram preservados. A loja precisa revisar os dados da integração.',
+      infinitepay_auth_failed:'Não foi possível iniciar o pagamento. Entre em contato com nosso atendimento.',
+      infinitepay_request_rejected:'Não foi possível iniciar o pagamento. O frete e o total foram preservados. Entre em contato com nosso atendimento.',
       infinitepay_provider_unavailable:'A InfinitePay está temporariamente indisponível. Seu frete permanece calculado. Tente novamente mais tarde.',
       infinitepay_connection_failed:'Não foi possível conectar à InfinitePay agora. O frete continua calculado; tente novamente.',
       infinitepay_response_invalid:'O endereço de pagamento recebido não passou na verificação de segurança. Nenhum redirecionamento foi realizado.',
