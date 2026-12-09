@@ -10,6 +10,38 @@
     "cta": "Saiba Mais"
   },
   {
+    "title": "Alegrai-vos sempre no Senhor",
+    "description": "3º Domingo do Advento",
+    "category": "Canto de Comunhão",
+    "url": "pages/advento-3-comunhao.html",
+    "image": "/assets/img/Carrossel da página inicial/Carrrosel - Tempo do Advento.png",
+    "published": "2026-12-09"
+  },
+  {
+    "title": "O Senhor nos dará tudo o que é bom",
+    "description": "2º Domingo do Advento",
+    "category": "Canto de Comunhão",
+    "url": "pages/advento-2-comunhao.html",
+    "image": "/assets/img/Carrossel da página inicial/Carrrosel - Tempo do Advento.png",
+    "published": "2026-12-09"
+  },
+  {
+    "title": "O Senhor nos dará seus benefícios",
+    "description": "1º Domingo do Advento · Sl 84,13",
+    "category": "Canto de Comunhão",
+    "url": "pages/advento-1-comunhao.html",
+    "image": "/assets/img/Carrossel da página inicial/Carrrosel - Tempo do Advento.png",
+    "published": "2026-12-09"
+  },
+  {
+    "title": "Veni Veni Emmanuel",
+    "description": "Hino do Advento",
+    "category": "Advento",
+    "url": "pages/veni-veni-emmanuel.html",
+    "image": "/assets/img/Carrossel da página inicial/Carrrosel - Tempo do Advento.png",
+    "published": "2026-12-09"
+  },
+  {
     "title": "Rorate Caeli",
     "description": "Derramai, ó céus, o orvalho do alto · Oração e contemplação",
     "category": "Ordinário da Missa",
@@ -18,44 +50,12 @@
     "published": "2026-12-09"
   },
   {
-    "title": "Alma Redemptoris Mater",
-    "description": "Mãe do Redentor · Canto gregoriano em Tom Simples · Oração e contemplação",
-    "category": "Ordinário da Missa",
-    "url": "pages/alma-redemptoris-mater.html",
-    "image": "/assets/img/cabeçalho4.png",
-    "published": "2026-11-23"
-  },
-  {
-    "title": "Alma Redemptoris Mater",
-    "description": "Aprenda a pronúncia e o canto · Latim eclesiástico · Tom simples",
-    "category": "Ordinário da Missa",
-    "url": "pages/alma-redemptoris-mater-aula.html",
-    "image": "/assets/img/cabeçalho4.png",
-    "published": "2026-11-23"
-  },
-  {
-    "title": "O Senhor nos dará seus benefícios",
-    "description": "1º Domingo do Advento · Sl 84,13",
-    "category": "Canto de Comunhão",
-    "url": "pages/advento-1-comunhao.html",
+    "title": "Rorate Caeli — Orvalhai, Ó Céus",
+    "description": "4º Domingo do Advento · Is 45,8",
+    "category": "Canto de Entrada",
+    "url": "pages/advento-4-entrada.html",
     "image": "/assets/img/Carrossel da página inicial/Carrrosel - Tempo do Advento.png",
-    "published": "2026-11-07"
-  },
-  {
-    "title": "O Senhor nos dará tudo o que é bom",
-    "description": "2º Domingo do Advento",
-    "category": "Canto de Comunhão",
-    "url": "pages/advento-2-comunhao.html",
-    "image": "/assets/img/Carrossel da página inicial/Carrrosel - Tempo do Advento.png",
-    "published": "2026-11-07"
-  },
-  {
-    "title": "O Senhor reinará",
-    "description": "Solenidade de Nosso Senhor Jesus Cristo, Rei do Universo · Sl 28(29),10–11",
-    "category": "Canto de Comunhão",
-    "url": "pages/solenidade-cristo-rei-comunhao.html",
-    "image": "/assets/img/Carrossel da página inicial/Carrrosel - Festas e solenidades.png",
-    "published": "2026-11-06"
+    "published": "2026-12-09"
   },
   {
     "title": "Eis que o Senhor vem",
@@ -63,14 +63,14 @@
     "category": "Canto de Entrada",
     "url": "pages/advento-3-entrada.html",
     "image": "/assets/img/Carrossel da página inicial/Carrrosel - Tempo do Advento.png",
-    "published": "2026-11-04"
+    "published": "2026-12-09"
   },
   {
-    "title": "Veni Veni Emmanuel",
-    "description": "Hino do Advento",
-    "category": "Advento",
-    "url": "pages/veni-veni-emmanuel.html",
+    "title": "A Vós Senhor elevo a minha alma",
+    "description": "2º Domingo do Advento",
+    "category": "Canto de Entrada",
+    "url": "pages/advento-2-entrada.html",
     "image": "/assets/img/Carrossel da página inicial/Carrrosel - Tempo do Advento.png",
-    "published": "2026-10-31"
+    "published": "2026-12-09"
   }
 ]
