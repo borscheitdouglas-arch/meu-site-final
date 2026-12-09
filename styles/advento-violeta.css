@@ -1,0 +1,9 @@
+/* Advento — atmosfera violeta discreta, inspirada no fundo mariano do Alma.
+   Incluído somente nas páginas do Advento, nunca nas duas páginas do Alma. */
+body.site-editorial,
+body.liturgical-song[data-season="advento"] {
+  background-color: #231e2a;
+  background-image:
+    radial-gradient(ellipse 70% 42rem at 50% 0%, #3b3048 0%, #292330 63%, transparent 100%),
+    linear-gradient(180deg, #221d29 0%, #211d27 50%, #1b1920 100%);
+}
