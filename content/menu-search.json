@@ -340,6 +340,11 @@
     "url": "/pages/resultado-pagamento.html"
   },
   {
+    "title": "Rorate Caeli",
+    "keywords": "Rorate Caeli rorate caeli",
+    "url": "/pages/rorate-caeli.html"
+  },
+  {
     "title": "Sanctus",
     "keywords": "Sanctus sanctus",
     "url": "/pages/sanctus.html"
@@ -603,10 +608,5 @@
     "title": "Viva a Mãe de Deus e Nossa!",
     "keywords": "Viva a Mãe de Deus e Nossa! viva a mae de deus e nossa",
     "url": "/pages/viva-a-mae-de-deus-e-nossa.html"
-  },
-  {
-    "title": "Rorate Caeli — Canto do Advento",
-    "keywords": "Rorate Caeli gregoriano oração contemplação advento partitura latim Isaías",
-    "url": "/pages/rorate-caeli.html"
   }
 ]

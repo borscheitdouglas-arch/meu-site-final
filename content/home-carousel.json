@@ -10,6 +10,14 @@
     "cta": "Saiba Mais"
   },
   {
+    "title": "Rorate Caeli",
+    "description": "Derramai, ó céus, o orvalho do alto · Oração e contemplação",
+    "category": "Ordinário da Missa",
+    "url": "pages/rorate-caeli.html",
+    "image": "/assets/img/cabeçalho4.png",
+    "published": "2026-12-09"
+  },
+  {
     "title": "Alma Redemptoris Mater",
     "description": "Mãe do Redentor · Canto gregoriano em Tom Simples · Oração e contemplação",
     "category": "Ordinário da Missa",
@@ -64,13 +72,5 @@
     "url": "pages/veni-veni-emmanuel.html",
     "image": "/assets/img/Carrossel da página inicial/Carrrosel - Tempo do Advento.png",
     "published": "2026-10-31"
-  },
-  {
-    "title": "Rorate Caeli — Orvalhai, Ó Céus",
-    "description": "4º Domingo do Advento · Is 45,8",
-    "category": "Canto de Entrada",
-    "url": "pages/advento-4-entrada.html",
-    "image": "/assets/img/Carrossel da página inicial/Carrrosel - Tempo do Advento.png",
-    "published": "2026-10-26"
   }
 ]
