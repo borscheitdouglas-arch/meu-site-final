@@ -1,4 +1,7 @@
 /** Validação de sacola e cálculo de preços no servidor, sem cobrança ou pedidos reais. */
+export function monteCarmeloEffectivePrice(sku,base,now=Date.now()) {
+  return /^monte-carmelo-(?:preto|off-white|vermelho|azul-marinho|verde-musgo|cinza-mescla|cinza-chumbo|caramelo|marrom|vinho)-(?:p|m|g|gg)$/.test(sku||'')&&base===10990&&now>=Date.parse('2026-12-14T00:00:00-03:00')&&now<Date.parse('2026-12-15T00:00:00-03:00')?8900:base;
+}
 export class CatalogError extends Error {
   constructor(code, message, status = 422) {
     super(message);
@@ -45,14 +48,15 @@ export async function quoteCart(items, loadVariant) {
         variant.price_cents <= 0) {
       throw new CatalogError('unavailable_product', 'Um produto está indisponível ou não foi conferido.', 409);
     }
-    const totalCents = variant.price_cents * item.quantity;
+    const unitPriceCents=monteCarmeloEffectivePrice(item.sku,variant.price_cents);
+    const totalCents = unitPriceCents * item.quantity;
     if (!Number.isSafeInteger(totalCents) || !Number.isSafeInteger(subtotalCents + totalCents)) {
       throw new CatalogError('invalid_total', 'Não foi possível calcular o total.');
     }
     subtotalCents += totalCents;
     lines.push({
       sku: item.sku, name: variant.name, variation: variant.label,
-      quantity: item.quantity, unitPriceCents: variant.price_cents, totalCents
+      quantity: item.quantity, unitPriceCents, totalCents
     });
   }
   return {
@@ -74,7 +78,7 @@ export function groupCatalog(rows) {
       });
     }
     products.get(row.id).variants.push({
-      sku: row.sku, label: row.label, price: row.price_cents / 100, available: true
+      sku: row.sku, label: row.label, price: monteCarmeloEffectivePrice(row.sku,row.price_cents) / 100, available: true
     });
   }
   return [...products.values()];
