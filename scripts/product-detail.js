@@ -46,8 +46,6 @@
     "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/cor-caramelo.svg",
     "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/cor-marrom.webp",
     "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/cor-vinho.webp",
-    "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/05-detalhe-frente.webp",
-    "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/06-detalhe-costas.webp",
     "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/07-arte-frontal.webp",
     "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/08-arte-costas.webp"
   ],
@@ -63,8 +61,6 @@
     "Saara — amostra de cor; mockup em atualização",
     "Camiseta marrom — mockup ilustrativo, frente e costas",
     "Camiseta vinho — mockup ilustrativo, frente e costas",
-    "Detalhe da estampa frontal",
-    "Detalhe da estampa traseira",
     "Arte frontal original",
     "Arte original das costas"
   ]
