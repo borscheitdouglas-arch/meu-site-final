@@ -473,6 +473,8 @@ export default {
         const body=JSON.parse(textBody);
         const zipCode=normalizeZip(body.zipCode);
         const items=normalizeCart(body);
+        if(items.some(line=>!ALL_DIRECT_SKUS.includes(line.sku)))
+          throw new CatalogError('invalid_sku','Produto inválido para o frete.',422);
         const quote=await quoteCart(items,sku=>loadVariant(env.DB,sku));
         if(!quote.lines.every(line=>approvedSaleVariant(line.sku,line.unitPriceCents)))
           throw new CatalogError('unavailable_product','Item sem cadastro válido.',409);
