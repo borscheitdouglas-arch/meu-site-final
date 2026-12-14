@@ -59,5 +59,76 @@
       "/assets/img/loja/monte-carmelo/07-arte-frontal.webp",
       "/assets/img/loja/monte-carmelo/08-arte-costas.webp"
     ]
+  },
+  "supplierIntegration": {
+    "mode": "fulfillment_only",
+    "supplierRetailPrice": "leave_unset",
+    "storePriceCents": 10990,
+    "baseCostCents": 5691,
+    "discountedCostCents": 5407,
+    "designCode": "D000012",
+    "confirmedVariants": [
+      {
+        "color": "preto",
+        "size": "P",
+        "supplierVariantCode": "0000007"
+      },
+      {
+        "color": "preto",
+        "size": "M",
+        "supplierVariantCode": "0000008"
+      },
+      {
+        "color": "preto",
+        "size": "G",
+        "supplierVariantCode": "0000009"
+      },
+      {
+        "color": "preto",
+        "size": "GG",
+        "supplierVariantCode": "0000010"
+      },
+      {
+        "color": "off-white",
+        "size": "P",
+        "supplierVariantCode": "0000012"
+      },
+      {
+        "color": "off-white",
+        "size": "M",
+        "supplierVariantCode": "0000013"
+      },
+      {
+        "color": "off-white",
+        "size": "G",
+        "supplierVariantCode": "0000014"
+      },
+      {
+        "color": "off-white",
+        "size": "GG",
+        "supplierVariantCode": "0000015"
+      },
+      {
+        "color": "vermelho",
+        "size": "P",
+        "supplierVariantCode": "0000032"
+      },
+      {
+        "color": "vermelho",
+        "size": "M",
+        "supplierVariantCode": "0000033"
+      },
+      {
+        "color": "vermelho",
+        "size": "G",
+        "supplierVariantCode": "0000034"
+      },
+      {
+        "color": "vermelho",
+        "size": "GG",
+        "supplierVariantCode": "0000035"
+      }
+    ],
+    "note": "Não cadastrar preço de venda no fornecedor. Confirmar mecanismo existente de cotação e produção sem catálogo de revenda."
   }
 }
