@@ -9,6 +9,8 @@
   const requestedId=legacySize?'ecobag-salve-regina':id;
   const preferredSize=legacySize||params.get('size');
   const money = cents => new Intl.NumberFormat('pt-BR', {style:'currency',currency:'BRL'}).format(cents / 100);
+  const mcOffer=()=>Date.now()>=Date.parse('2026-12-14T00:00:00-03:00')&&Date.now()<Date.parse('2026-12-15T00:00:00-03:00');
+  const mcPrice=sku=>/^monte-carmelo-/.test(sku||'')&&mcOffer()?8900:10990;
   const API = 'https://douglas-loja-api.liturgia-gregoriano.workers.dev';
   const info = {
   "camiseta-monte-carmelo": {
@@ -19,7 +21,7 @@
   "paragraphs": [
     "A espiritualidade carmelita inspira esta peça: na frente, a cruz sobre o Monte Carmelo e a expressão Nada · Todo; nas costas, uma interpretação artística do Monte de Perfeição, que evoca o desapego, a liberdade interior e a união com Deus.",
     "Confeccionada em algodão penteado fio 30.1, com modelagem unissex e estampas em DTF na frente e nas costas. Explore dez cores na galeria; as opções de compra e os tamanhos P, M, G e GG dependem da disponibilidade cadastrada.",
-    "Produção sob demanda. O preço é de R$ 109,90 por unidade, mais frete. A galeria apresenta mockups ilustrativos das dez cores; as imagens com modelos e os detalhes de estampa ilustram a versão preta. As cores e os detalhes podem variar em relação à peça produzida."
+    "Produção sob demanda. Consulte o preço vigente acima, mais frete. A galeria apresenta mockups ilustrativos das dez cores; os detalhes de estampa ilustram a versão preta. As cores e os detalhes podem variar em relação à peça produzida."
   ],
   "features": [
     "Algodão fio 30.1 penteado, modelagem unissex.",
@@ -41,13 +43,9 @@
     "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/cor-verde-musgo.webp",
     "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/cor-cinza-mescla.webp",
     "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/cor-cinza-chumbo.webp",
-    "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/cor-caramelo.webp",
+    "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/cor-caramelo.svg",
     "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/cor-marrom.webp",
     "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/cor-vinho.webp",
-    "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/01-masculino-frente.webp",
-    "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/02-masculino-costas.webp",
-    "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/03-feminino-frente.webp",
-    "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/04-feminino-costas.webp",
     "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/05-detalhe-frente.webp",
     "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/06-detalhe-costas.webp",
     "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/07-arte-frontal.webp",
@@ -62,13 +60,9 @@
     "Camiseta verde-musgo — mockup ilustrativo, frente e costas",
     "Camiseta cinza mescla — mockup ilustrativo, frente e costas",
     "Camiseta cinza-chumbo — mockup ilustrativo, frente e costas",
-    "Camiseta caramelo — mockup ilustrativo, frente e costas",
+    "Saara — amostra de cor; mockup em atualização",
     "Camiseta marrom — mockup ilustrativo, frente e costas",
     "Camiseta vinho — mockup ilustrativo, frente e costas",
-    "Modelo masculino — frente",
-    "Modelo masculino — costas",
-    "Modelo feminino — frente",
-    "Modelo feminino — costas",
     "Detalhe da estampa frontal",
     "Detalhe da estampa traseira",
     "Arte frontal original",
@@ -691,7 +685,7 @@
       {slug:'verde-musgo',name:'Verde-musgo',hex:'#29463b'},
       {slug:'cinza-mescla',name:'Cinza mescla',hex:'#a5a09d'},
       {slug:'cinza-chumbo',name:'Cinza-chumbo',hex:'#494949'},
-      {slug:'caramelo',name:'Caramelo',hex:'#b98146'},
+      {slug:'caramelo',name:'Saara',hex:'#b8bba6'},
       {slug:'marrom',name:'Marrom',hex:'#704a35'},
       {slug:'vinho',name:'Vinho',hex:'#812f47'}
     ]:[];
@@ -742,6 +736,7 @@
       function renderPrice(){
         variant=isMonteCarmelo?selectedVariant():(selectedVariant()||variants[0]);
         price.textContent=Number.isInteger(variant?.priceCents)?money(variant.priceCents):'Preço a confirmar';
+        if(isMonteCarmelo&&variant&&mcOffer())price.textContent=money(variant.priceCents)+' · oferta de hoje';
         if(isPreparation)priceNote.textContent=product.priceStatus==='defined'?
           'Preço regular para lançamento · indisponível para compra.':
           'Preço previsto · sujeito a confirmação antes da venda.';
@@ -826,11 +821,11 @@
         }
         colorGroup.append(legend,choices);
         chooseColor(defaultColor,true);
-        if(isMonteCarmelo)colorGroup.append(el('p','shop-single-limit-note','Mockups ilustrativos da cor selecionada. As imagens com modelos ilustram a versão preta. Cores sem variante cadastrada ficam disponíveis apenas para visualização.'));
+        if(isMonteCarmelo)colorGroup.append(el('p','shop-single-limit-note','Mockups ilustrativos da cor selecionada. A disponibilidade de compra de cada cor e tamanho depende da confirmação do sistema de pedidos.'));
         refreshColorChoices=()=>chooseColor(chosenColor,true);
         syncColorFromGallery=index=>{
           if(isMonteCarmelo){
-            const match=photos[index]?.match(/\/cor-([a-z-]+)\.webp$/);
+            const match=photos[index]?.match(/\/cor-([a-z-]+)\.(?:webp|svg)$/);
             if(match){chooseColor(match[1],true);return;}
             if(index===0 || /\/0[1-6]-/.test(photos[index]||''))chooseColor('preto',true);
             return;
@@ -954,7 +949,7 @@
       const syncCheckout=()=>{
         const selected=selectedVariant();
         const approved=Boolean(selected?.sku&&approvedSkus.has(selected.sku));
-        const configured=Boolean(selected?.sku&&Number.isInteger(selected.priceCents));
+        const configured=Boolean(selected?.sku&&Number.isInteger(selected.priceCents)&&(!isMonteCarmelo||/^monte-carmelo-(preto|off-white|vermelho)-/.test(selected.sku)||approved));
         // A disponibilidade anunciada pelo backend é informativa nesta tela.
         // A validação definitiva de SKU, preço e frete ocorre no checkout/API.
         // Se a consulta inicial falhar, não substituir Compra por e-mail.
@@ -973,8 +968,7 @@
         if(!isPreparation){
           productStatus.textContent=!configured?(isMonteCarmelo?'Cor indisponível para compra':'Variação em preparação'):
             approved||isCorIesuShirt?'Produção sob demanda':'Disponibilidade conferida no checkout';
-          if(configured)priceNote.textContent=
-            'Valor por unidade · frete confirmado antes do pagamento.';
+          if(configured)priceNote.textContent=isMonteCarmelo&&mcOffer()?'De R$ 109,90 por R$ 89,00 até 23h59 de 14/12 (Brasília) · mais frete.':'Valor por unidade · frete confirmado antes do pagamento.';
         }
       };
       if(!isPreparation){
@@ -1004,7 +998,7 @@
       state();document.addEventListener('douglas-cart-ready',state);
       select.addEventListener('change',()=>{
         renderPrice();feedback.textContent='';
-        if(isMonteCarmelo&&!selectedVariant()?.sku)feedback.textContent='Esta cor está disponível apenas para visualização.';
+        if(isMonteCarmelo&&(!selectedVariant()?.sku||(!/^monte-carmelo-(preto|off-white|vermelho)-/.test(selectedVariant().sku)&&!approvedSkus.has(selectedVariant().sku))))feedback.textContent='Esta combinação aguarda confirmação de disponibilidade.';
         if(isEcobag&&!isPreparation&&!variants.find(v=>v.code===select.value)?.sku)
           feedback.textContent='Este tamanho ainda não está disponível. Escolha M ou G para comprar.';
         state();refreshColorChoices();
@@ -1017,7 +1011,7 @@
         }
         // O carrinho conserva o SKU exato da cor escolhida.
         // O servidor só autoriza a cobrança de combinações habilitadas.
-        if(!selectedVariant()?.sku){
+        if(!selectedVariant()?.sku||(isMonteCarmelo&&!/^monte-carmelo-(preto|off-white|vermelho)-/.test(selectedVariant().sku)&&!approvedSkus.has(selectedVariant().sku))){
           feedback.textContent='Esta variação ainda não está disponível para compra.';return;
         }
         if(!window.Cart){feedback.textContent='O carrinho está carregando. Tente novamente.';return;}
@@ -1032,7 +1026,7 @@
       proceed.addEventListener('click',()=>{
         const selected=selectedVariant();
         const units=Number(quantity.value);
-        if(!selected?.sku||!Number.isInteger(selected.priceCents)||
+        if(!selected?.sku||!Number.isInteger(selected.priceCents)||(isMonteCarmelo&&!/^monte-carmelo-(preto|off-white|vermelho)-/.test(selected.sku)&&!approvedSkus.has(selected.sku))||
            !Number.isInteger(units)||units<1||units>(singleUnit?1:10)){
           feedback.textContent='Selecione uma variação e quantidade entre 1 e 10.';
           return;
@@ -1060,7 +1054,7 @@
       // Cotação só retorna frete para SKU ativo no backend. Não bloquear
       // a consulta pelo estado de uma requisição anterior de readiness.
       if(!isPreparation){
-        shipping(delivery,product,select,quantity,()=>true,selectedVariant);
+        shipping(delivery,product,select,quantity,()=>!isMonteCarmelo||approvedSkus.has(selectedVariant()?.sku),selectedVariant);
         const freight=el('details','shop-single-freight-disclosure');
         freight.append(el('summary','','Calcular frete pelo CEP'),delivery);
         form.after(freight);
@@ -1156,6 +1150,7 @@
       books.value.products.filter(p=>p.status==='published'):[];
     const all=[...merch,...literature];
     const product=all.find(p=>p.id===requestedId);
+    if(product?.id==='camiseta-monte-carmelo')for(const v of product.variants||[])v.priceCents=mcPrice(v.sku);
     if(legacySize&&product){
       const url=new URL(window.location.href);
       url.searchParams.set('id',requestedId);url.searchParams.set('size',legacySize);

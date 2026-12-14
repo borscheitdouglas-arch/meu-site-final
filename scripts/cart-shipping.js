@@ -53,7 +53,7 @@
         /^cor-iesu-(marrom|branco|preto|off-white|azul-marinho|azul-royal|verde|cinza-claro|cinza-escuro|areia|bordo)-(p|m|g|gg)$/.test(code) ||
         /^cor-iesu-bone-(preto|azul-escuro)$/.test(code) ||
         /^cor-iesu-ecobag-(m|g)$/.test(code) ||
-        /^monte-carmelo-(preto|off-white|vermelho)-(p|m|g|gg)$/.test(code));
+        /^monte-carmelo-(preto|off-white|vermelho|azul-marinho|verde-musgo|cinza-mescla|cinza-chumbo|caramelo|marrom|vinho)-(p|m|g|gg)$/.test(code));
     // O servidor ainda não homologa embalagem conjunta para a coleção Cor Iesu.
     // Evita enviar uma consulta que sabemos que será recusada.
     if (multiple && Array.isArray(items) && items.some(x=>/^(?:cor-iesu-|monte-carmelo-)/.test(x.sku||''))) {

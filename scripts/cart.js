@@ -4,6 +4,8 @@
 (() => {
   'use strict';
   const CART_KEY = 'douglasShopCart_v2';
+  const mcOffer=()=>Date.now()>=Date.parse('2026-12-14T00:00:00-03:00')&&Date.now()<Date.parse('2026-12-15T00:00:00-03:00');
+  const mcPrice=sku=>/^monte-carmelo-/.test(sku||'')&&mcOffer()?8900:10990;
   const CATALOG_URL = '/content/shop-cart-catalog.json';
   const API = 'https://douglas-loja-api.liturgia-gregoriano.workers.dev';
   const MAX_QTY = 10, MAX_TOTAL = 30;
@@ -366,6 +368,7 @@
       if (!response.ok) throw Error('catalog');
       const body=await response.json();
       if (!Array.isArray(body.products)) throw Error('catalog');
+      for(const p of body.products)if(p.id==='camiseta-monte-carmelo')for(const v of p.variants||[])v.priceCents=mcPrice(v.sku);
       catalog=new Map(body.products.map(p=>[p.id,p]));
     } catch {
       notify('A sacola está temporariamente indisponível. Entre em contato pela página de contato.');

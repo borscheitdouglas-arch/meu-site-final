@@ -55,6 +55,7 @@ export async function createCheckoutLive(env,body,deps={}) {
     FROM variants v JOIN products p ON p.id=v.product_id
     WHERE v.sku=? LIMIT 1`).bind(sku).first());
   const quote=await quoteCart(items,load);
+  if(body.expectedUnitPriceCents!==undefined&&items.length===1&&isMonteCarmeloSku(items[0].sku)&&quote.lines[0].unitPriceCents!==body.expectedUnitPriceCents)throw new CatalogError('price_changed','O preço mudou; revise o valor antes de pagar.',409);
   // Preço de venda aprovado e conferido no D1; navegador não envia valores.
   // A lista interna não aprova o fornecedor: quoteCart exige enabled/verified/available.
   if(!quote.lines.every(line=>approvedDirectVariant(line.sku,line.unitPriceCents) ||
