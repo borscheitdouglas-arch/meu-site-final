@@ -52,12 +52,13 @@
        /^ecobag-salve-regina-(m|g)$/.test(code) ||
         /^cor-iesu-(marrom|branco|preto|off-white|azul-marinho|azul-royal|verde|cinza-claro|cinza-escuro|areia|bordo)-(p|m|g|gg)$/.test(code) ||
         /^cor-iesu-bone-(preto|azul-escuro)$/.test(code) ||
-        /^cor-iesu-ecobag-(m|g)$/.test(code));
+        /^cor-iesu-ecobag-(m|g)$/.test(code) ||
+        /^monte-carmelo-(preto|off-white|vermelho)-(p|m|g|gg)$/.test(code));
     // O servidor ainda não homologa embalagem conjunta para a coleção Cor Iesu.
     // Evita enviar uma consulta que sabemos que será recusada.
-    if (multiple && Array.isArray(items) && items.some(x=>/^cor-iesu-/.test(x.sku||''))) {
+    if (multiple && Array.isArray(items) && items.some(x=>/^(?:cor-iesu-|monte-carmelo-)/.test(x.sku||''))) {
       root.append(make('p','cart-shipping-help',
-        'Para produtos Cor Iesu, calcule o frete e finalize uma unidade por pedido. Use os links de compra individual nesta sacola.'));
+        items.some(x=>/^monte-carmelo-/.test(x.sku||'')) ? 'Para produtos Monte Carmelo, calcule o frete e finalize uma unidade por pedido. Use os links de compra individual nesta sacola.' : 'Para produtos Cor Iesu, calcule o frete e finalize uma unidade por pedido. Use os links de compra individual nesta sacola.'));
       onUpdate?.();
       return;
     }
