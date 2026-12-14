@@ -1,4 +1,4 @@
-import {CatalogError} from './catalog.js';
+import {CatalogError,monteCarmeloEffectivePrice} from './catalog.js';
 export const MONTE_CARMELO_VARIANTS=Object.freeze({
   "monte-carmelo-preto-p": 10990,
   "monte-carmelo-preto-m": 10990,
@@ -44,11 +44,12 @@ export const MONTE_CARMELO_VARIANTS=Object.freeze({
 export const MONTE_CARMELO_SKUS=Object.freeze(Object.keys(MONTE_CARMELO_VARIANTS));
 export const MONTE_CARMELO_LAUNCH_SKUS=Object.freeze(MONTE_CARMELO_SKUS.filter(s=>/^monte-carmelo-(?:preto|off-white|vermelho)-(?:p|m|g|gg)$/.test(s)));
 export const isMonteCarmeloSku=sku=>typeof sku==='string'&&Object.hasOwn(MONTE_CARMELO_VARIANTS,sku);
-export const approvedMonteCarmeloVariant=(sku,price)=>MONTE_CARMELO_SKUS.includes(sku)&&MONTE_CARMELO_VARIANTS[sku]===price;
+export const approvedMonteCarmeloVariant=(sku,price)=>MONTE_CARMELO_SKUS.includes(sku)&&(MONTE_CARMELO_VARIANTS[sku]===price||monteCarmeloEffectivePrice(sku,MONTE_CARMELO_VARIANTS[sku])===price);
 export async function loadMonteCarmeloCost(db,sku){
   if(!MONTE_CARMELO_SKUS.includes(sku)||!db?.prepare)return null;
-  const row=await db.prepare(`SELECT d.supplier_design_code,d.method,d.configured_areas,d.confirmed_unit_cost_cents,v.supplier_variant_sku,v.observed_total_cents,v.freight_config_verified FROM supplier_design_observations d JOIN supplier_variant_cost_observations v ON v.supplier_design_code=d.supplier_design_code WHERE d.product_id=? AND v.internal_sku=? LIMIT 1`).bind('camiseta-monte-carmelo',sku).first();
-  if(row?.supplier_design_code!=='D000012'||row?.method!=='DTF'||row?.configured_areas!==2||row?.freight_config_verified!==1||!/^\d{7}$/.test(row?.supplier_variant_sku||'')||!Number.isSafeInteger(row?.observed_total_cents)||row.observed_total_cents!==row.confirmed_unit_cost_cents||!Number.isSafeInteger(row?.confirmed_unit_cost_cents)||row.confirmed_unit_cost_cents<=0||row.confirmed_unit_cost_cents>=10990)return null;
+  // Venda assistida autorizada pelo lojista: custo uniforme D000012; rascunho com SKU interno, associação manual de cor/tamanho na VAVI. Não inventar SKUs de fábrica.
+  const row=await db.prepare('SELECT supplier_design_code,method,configured_areas,confirmed_unit_cost_cents FROM supplier_design_observations WHERE product_id=? LIMIT 1').bind('camiseta-monte-carmelo').first();
+  if(row?.supplier_design_code!=='D000012'||row?.method!=='DTF'||row?.configured_areas!==2||row?.confirmed_unit_cost_cents!==5691)return null;
   return row.confirmed_unit_cost_cents;
 }
 export function assertMonteCarmeloSingleItem(items){
