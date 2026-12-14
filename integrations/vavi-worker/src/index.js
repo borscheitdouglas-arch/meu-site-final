@@ -3,7 +3,7 @@ import {normalizeZip, simulateVaviShipping,simulateVaviShippingProvisional,simul
 import {processPaymentWebhook} from './payment-webhook-service.js';
 import {processOrdersWebhook} from './mp-orders-webhook.js';
 import {createCheckoutTest} from './checkout-orchestrator.js';
-import {createCheckoutLive,liveCheckoutReady} from './checkout-live.js';
+import {createCheckoutLive,liveCheckoutReady,resolveCombinedShipping} from './checkout-live.js';
 import {processLivePaymentWebhook} from './live-payment-webhook.js';
 import {processInfinitePayWebhook} from './infinitepay-webhook.js';
 import {reconcileLivePayment} from './live-payment-reconcile.js';
@@ -473,25 +473,10 @@ export default {
         const body=JSON.parse(textBody);
         const zipCode=normalizeZip(body.zipCode);
         const items=normalizeCart(body);
-        assertCorIesuSingleItem(items);
-        assertMonteCarmeloSingleItem(items);
-        assertAccessorySingleItem(items);
-        const resolved=[];
-        for(const line of items){
-          if(!ALL_DIRECT_SKUS.includes(line.sku))
-            throw new CatalogError('invalid_sku','Produto inválido para o frete.',422);
-          const variant=await loadVariant(env.DB,line.sku);
-          if(!variant || !approvedSaleVariant(line.sku,variant.price_cents))
-            throw new CatalogError('unavailable_product','Item sem cadastro válido.',409);
-          const row=await env.DB.prepare(
-            'SELECT supplier_variant_sku,observed_total_cents '+
-            'FROM supplier_variant_cost_observations WHERE internal_sku=? LIMIT 1'
-          ).bind(line.sku).first();
-          if(!row || !Number.isSafeInteger(row.observed_total_cents))
-            throw new CatalogError('shipping_product_unverified','Item sem ficha logística.',409);
-          resolved.push({sku:line.sku,quantity:line.quantity,
-            supplierSku:row.supplier_variant_sku,unitCostCents:row.observed_total_cents});
-        }
+        const quote=await quoteCart(items,sku=>loadVariant(env.DB,sku));
+        if(!quote.lines.every(line=>approvedSaleVariant(line.sku,line.unitPriceCents)))
+          throw new CatalogError('unavailable_product','Item sem cadastro válido.',409);
+        const resolved=await resolveCombinedShipping(env,zipCode,quote.lines);
         const options=await simulateVaviShippingCartProvisional(env,zipCode,resolved);
         const delivery=options.filter(x=>!/retirada|retire|pickup/i.test(x.name));
         if(!delivery.length)
