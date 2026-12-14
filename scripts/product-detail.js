@@ -826,7 +826,7 @@
         }
         colorGroup.append(legend,choices);
         chooseColor(defaultColor,true);
-        if(isMonteCarmelo)colorGroup.append(el('p','shop-single-limit-note','Mockups ilustrativos da cor selecionada. As imagens com modelos ilustram a versão preta. Cores sem variante cadastrada ficam disponíveis apenas para visualização.'));
+        if(isMonteCarmelo)colorGroup.append(el('p','shop-single-limit-note','Mockups ilustrativos da cor selecionada. As imagens com modelos ilustram a versão preta. A disponibilidade de compra de cada cor e tamanho depende da confirmação do sistema de pedidos.'));
         refreshColorChoices=()=>chooseColor(chosenColor,true);
         syncColorFromGallery=index=>{
           if(isMonteCarmelo){
@@ -954,7 +954,7 @@
       const syncCheckout=()=>{
         const selected=selectedVariant();
         const approved=Boolean(selected?.sku&&approvedSkus.has(selected.sku));
-        const configured=Boolean(selected?.sku&&Number.isInteger(selected.priceCents));
+        const configured=Boolean(selected?.sku&&Number.isInteger(selected.priceCents)&&(!isMonteCarmelo||/^monte-carmelo-(preto|off-white|vermelho)-/.test(selected.sku)||approved));
         // A disponibilidade anunciada pelo backend é informativa nesta tela.
         // A validação definitiva de SKU, preço e frete ocorre no checkout/API.
         // Se a consulta inicial falhar, não substituir Compra por e-mail.
@@ -1004,7 +1004,7 @@
       state();document.addEventListener('douglas-cart-ready',state);
       select.addEventListener('change',()=>{
         renderPrice();feedback.textContent='';
-        if(isMonteCarmelo&&!selectedVariant()?.sku)feedback.textContent='Esta cor está disponível apenas para visualização.';
+        if(isMonteCarmelo&&(!selectedVariant()?.sku||(!/^monte-carmelo-(preto|off-white|vermelho)-/.test(selectedVariant().sku)&&!approvedSkus.has(selectedVariant().sku))))feedback.textContent='Esta combinação aguarda confirmação de disponibilidade.';
         if(isEcobag&&!isPreparation&&!variants.find(v=>v.code===select.value)?.sku)
           feedback.textContent='Este tamanho ainda não está disponível. Escolha M ou G para comprar.';
         state();refreshColorChoices();
@@ -1017,7 +1017,7 @@
         }
         // O carrinho conserva o SKU exato da cor escolhida.
         // O servidor só autoriza a cobrança de combinações habilitadas.
-        if(!selectedVariant()?.sku){
+        if(!selectedVariant()?.sku||(isMonteCarmelo&&!/^monte-carmelo-(preto|off-white|vermelho)-/.test(selectedVariant().sku)&&!approvedSkus.has(selectedVariant().sku))){
           feedback.textContent='Esta variação ainda não está disponível para compra.';return;
         }
         if(!window.Cart){feedback.textContent='O carrinho está carregando. Tente novamente.';return;}
@@ -1032,7 +1032,7 @@
       proceed.addEventListener('click',()=>{
         const selected=selectedVariant();
         const units=Number(quantity.value);
-        if(!selected?.sku||!Number.isInteger(selected.priceCents)||
+        if(!selected?.sku||!Number.isInteger(selected.priceCents)||(isMonteCarmelo&&!/^monte-carmelo-(preto|off-white|vermelho)-/.test(selected.sku)&&!approvedSkus.has(selected.sku))||
            !Number.isInteger(units)||units<1||units>(singleUnit?1:10)){
           feedback.textContent='Selecione uma variação e quantidade entre 1 e 10.';
           return;
