@@ -704,8 +704,9 @@
       const approvedSkus=new Set();
       // Cor Iesu tem 44 SKUs, mas somente 4 tamanhos visíveis.
       // Duplicar o tamanho para cada cor alongava a tela e escondia o botão.
-      const sizeVariants=colorShirt?
-        ['P','M','G','GG'].filter(size=>variants.some(v=>v.sku?.endsWith('-'+size.toLowerCase()))).map(size=>({code:size,label:size})):variants;
+      const sizeVariants=isMonteCarmelo?
+        ['P','M','G','GG'].filter(size=>variants.some(v=>v.sku?.endsWith('-'+size.toLowerCase()))).map(size=>({code:size,label:size})):
+        isCorIesuShirt?['P','M','G','GG'].map(size=>variants.find(v=>v.code===size)).filter(Boolean):variants;
       const selectedVariant=()=>colorShirt?
         variants.find(v=>v.sku===(isMonteCarmelo?'monte-carmelo-':'cor-iesu-')+chosenColor+'-'+select.value.toLowerCase()):
         variants.find(v=>v.code===select.value);
