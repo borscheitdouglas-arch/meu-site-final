@@ -452,8 +452,8 @@
 }
 
 /* Mesma hierarquia e respiro do carrinho, também em telefones. */
-body.checkout-single-modern a {color:#28575e;}
-body.checkout-single-modern .checkout-summary a {color:#f0dfbe;}
+body.checkout-single-modern main a {color:#28575e;}
+body.checkout-single-modern main .checkout-summary a {color:#f0dfbe;}
 body.checkout-single-modern .checkout-grid label:not(.shipping-choice):not(.confirm) {overflow-wrap:anywhere;}
 body.checkout-single-modern .checkout-summary .total p {flex-wrap:wrap;}
 body.checkout-single-modern .checkout-summary .total p strong {max-width:100%;white-space:normal;}
@@ -462,8 +462,9 @@ body.checkout-single-modern .checkout-info-note {margin:22px 0 12px;}
 body.checkout-single-modern .checkout-summary .pay {box-shadow:0 4px 10px rgba(0,0,0,.11);}
 body.checkout-single-modern .checkout-summary .pay:disabled {box-shadow:none;}
 body.checkout-single-modern #checkout-readiness button {margin:4px 0;padding:7px 12px;border:1px solid #c6a165;background:#fffefa;color:#183239;}
-body.checkout-single-modern .confirm {display:grid;grid-template-columns:18px minmax(0,1fr);align-items:start;}
-body.checkout-single-modern .confirm > a {grid-column:2;}
+body.checkout-single-modern .confirm {display:block;position:relative;padding-left:27px;}
+body.checkout-single-modern .confirm input {position:absolute;left:0;top:2px;}
+body.checkout-single-modern .confirm a {display:inline;overflow-wrap:anywhere;}
 @media(max-width:880px){
   body.checkout-single-modern #sale-checkout {grid-template-columns:minmax(0,1fr);gap:18px;}
   body.checkout-single-modern .checkout-sidebar {position:static;}
