@@ -21,7 +21,7 @@ def main() -> None:
                     "checkoutEnabled": True,
                     "multiCheckoutEnabled": True,
                     "availableSkus": ["salve-regina-preta-g", "cor-iesu-bone-preto",
-                                      "cor-iesu-bone-azul-escuro", "cor-iesu-ecobag-m", "cor-iesu-ecobag-g"]
+                                      "cor-iesu-bone-azul-escuro", "cor-iesu-ecobag-m", "cor-iesu-ecobag-g", "cor-iesu-bordo-gg", "monte-carmelo-vermelho-gg"]
                 }))
 
         page.route("**/api/checkout/live/readiness", readiness)
@@ -83,11 +83,40 @@ def main() -> None:
             expect(page.locator("a.cart-action-primary")).to_be_visible()
         print("PASS: quatro acessórios consultam frete pelo SKU correto")
 
-        cart_with([{"id": "bone-cor-iesu-sacratissimum", "variant": "preto", "qty": 2}])
-        expect(page.get_by_text("Para produtos Cor Iesu, calcule o frete", exact=False)).to_be_visible(timeout=12000)
-        expect(page.get_by_role("link", name="Comprar 1 unidade separadamente →")).to_be_visible(timeout=12000)
-        assert page.locator(".cart-shipping-form").count() == 0
-        print("PASS: pedidos Cor Iesu não homologados orientam compra individual sem cotação inválida")
+        # Mistura de coleções: mesmo CEP, uma cotação, um checkout.
+        combined = [
+            {"id": "bone-cor-iesu-sacratissimum", "variant": "preto", "qty": 2},
+            {"id": "camiseta-cor-iesu-sacratissimum", "variant": "cor-iesu-bordo-gg", "qty": 1},
+            {"id": "camiseta-monte-carmelo", "variant": "vermelho-GG", "qty": 2}
+        ]
+        expected = [
+            {"sku": "cor-iesu-bone-preto", "quantity": 2},
+            {"sku": "cor-iesu-bordo-gg", "quantity": 1},
+            {"sku": "monte-carmelo-vermelho-gg", "quantity": 2}
+        ]
+        def combined_quote(route):
+            payload=route.request.post_data_json
+            assert payload["items"]==expected
+            route.fulfill(status=200,content_type="application/json",
+                headers={"access-control-allow-origin":"*"},
+                body=json.dumps({"items":payload["items"],"zipCode":payload["zipCode"],
+                    "provisional":True,"checkoutEnabled":False,
+                    "options":[{"id":"combined","name":"Entrega combinada",
+                        "isActive":True,"shippingCost":20.0,"deliveryTime":5}]}))
+        page.route("**/api/shipping/cart-preview",combined_quote)
+        cart_with(combined)
+        expect(page.get_by_role("button",name="Finalizar compra →")).to_be_enabled(timeout=12000)
+        page.locator(".cart-shipping-form input[name=zipCode]").fill("01001000")
+        page.get_by_role("button",name="Consultar frete").click()
+        expect(page.get_by_text("Entrega combinada",exact=True)).to_be_visible(timeout=12000)
+        page.get_by_role("button",name="Finalizar compra →").click()
+        expect(page).to_have_url(re.compile(r"/pages/checkout-carrinho.html"))
+        expect(page.locator("#checkout-multi-items article")).to_have_count(3)
+        expect(page.locator("#checkout-multi-items")).to_contain_text("Bordô")
+        expect(page.locator("#checkout-multi-items")).to_contain_text("Vermelha")
+        expect(page.locator("#checkout-multi-subtotal")).to_contain_text("489,50")
+        expect(page.locator("#checkout-multi-total")).to_contain_text("509,50")
+        print("PASS: duas coleções, bonés e camisetas em checkout único com cor e quantidades preservadas")
 
         # Botão sem SKU deve levar à escolha da variação.
         page.goto(BASE + "/pages/loja.html", wait_until="domcontentloaded")
