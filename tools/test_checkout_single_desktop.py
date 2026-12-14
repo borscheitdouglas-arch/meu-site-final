@@ -100,6 +100,12 @@ def main():
                     print(f'PASS: {engine} checkout {width}px - '
                           + ('desktop moderno' if width>=881 else 'mobile claro unificado'),
                           flush=True)
+                    page.goto(base + '/pages/checkout-salve-regina.html?preview=visual&sku=cor-iesu-preto-g', wait_until='domcontentloaded')
+                    expect(page.locator('#sale-checkout')).to_be_visible(timeout=12000)
+                    expect(page.locator('.checkout-color-choice').first).to_be_visible()
+                    assert page.locator('.checkout-color-choice').first.evaluate("el=>getComputedStyle(el).backgroundColor") in ('rgb(255, 253, 249)','rgb(250, 243, 228)'), (engine,width)
+                    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+2'), (engine,width)
+                    expect(page.locator('#pay-now')).to_be_disabled()
                     context.close()
                 browser.close()
     finally:
