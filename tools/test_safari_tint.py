@@ -66,8 +66,8 @@ def main():
                     # No desktop, o fundo dourado-âmbar original é preservado.
                     if name == "início" and width < 768:
                         body_expected = MARIAN_BLUE
-                    # O checkout individual tem estilo claro apenas no computador.
-                    if name == "checkout não ativo" and width >= 881:
+                    # Checkout individual claro em todas as telas.
+                    if name == "checkout não ativo":
                         body_expected = "rgb(245, 242, 236)"
                     response = page.goto(base + path, wait_until="domcontentloaded")
                     assert response and response.status == 200, (name, response)
