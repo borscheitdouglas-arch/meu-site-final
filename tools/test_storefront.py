@@ -4,6 +4,7 @@ Requer Playwright e Chromium. Executar: python3 tools/test_storefront.py
 Capturas opcionais: STOREFRONT_SCREENSHOT_DIR=/caminho/temporario
 """
 from functools import partial
+import json
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -48,6 +49,8 @@ def main():
     threading.Thread(target=server.serve_forever, daemon=True).start()
     base = f'http://127.0.0.1:{server.server_port}'
     shop_url = base + '/pages/loja.html'
+    expected_products = json.loads((ROOT / 'content/shop-cart-catalog.json').read_text(encoding='utf-8'))['products']
+    expected_cards = sum(p.get('status') == 'available' for p in expected_products)
     errors = []
     api_calls = []
     state = {'shipping_failure': False, 'checkout_enabled': False,
@@ -119,7 +122,7 @@ def main():
                 page.set_viewport_size({'width': width, 'height': 1000})
                 page.goto(shop_url, wait_until='networkidle')
                 expect(page.get_by_role('heading', level=1)).to_be_visible()
-                expect(page.locator('.shop-product-card')).to_have_count(5)
+                expect(page.locator('.shop-product-card')).to_have_count(expected_cards)
                 expect(page.locator('.atelier-vavi-live-link')).to_have_count(0)
                 expect(page.locator('.shop-product-card[data-availability="preparation"]')).to_have_count(0)
                 assert_no_overflow(page)
@@ -163,10 +166,10 @@ def main():
                 expect(page.locator('.shop-product-card a[href*="checkout"]')).to_have_count(0)
                 # Seis peças + um livro em uma vitrine responsiva.
                 tiles = page.locator('.shop-product-grid > .shop-product-card, .shop-product-grid > .atelier-catalog')
-                expect(tiles).to_have_count(6)
+                expect(tiles).to_have_count(expected_cards + 1)
                 boxes = [tile.bounding_box() for tile in tiles.all()]
-                columns = (6 if width > 1320 else 5 if width > 1080
-                           else 4 if width > 860 else 3 if width > 630 else 1 if width < 360 else 2)
+                columns = (6 if width >= 1400 else 5 if width >= 1100
+                           else 4 if width >= 800 else 3 if width >= 701 else 2)
                 assert sum(abs(box['y'] - boxes[0]['y']) < 2 for box in boxes) == columns
                 if width == 1440:
                     assert page.locator('.shop-hero').bounding_box()['height'] < 410
@@ -214,10 +217,10 @@ def main():
             page.locator('#shop-availability').select_option('consultation')
             expect(page.locator('.shop-product-card:visible')).to_have_count(0)
             page.locator('#shop-availability').select_option('available')
-            expect(page.locator('.shop-product-card:visible')).to_have_count(5)
+            expect(page.locator('.shop-product-card:visible')).to_have_count(expected_cards)
             expect(page.locator('.shop-product-card:visible .shop-price').filter(has_text='R$ 109,90').first).to_be_visible()
             page.locator('[data-shop-reset]').first.click()
-            expect(page.locator('#shop-results')).to_have_text('6 produtos encontrados')
+            expect(page.locator('#shop-results')).to_have_text(f'{expected_cards + 1} produtos encontrados')
             print('PASS: categorias, busca sem acentos, filtros e estado vazio', flush=True)
             # Calculadora por CEP; respostas do fornecedor simuladas nos testes.
             calc=page.locator('[data-shipping-calculator]')
