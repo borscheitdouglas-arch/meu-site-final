@@ -5,7 +5,7 @@
     "title": "Camiseta Monte Carmelo — São João da Cruz",
     "category": "camisetas",
     "status": "available",
-    "image": "/assets/img/loja/monte-carmelo/00-capa-vitrine.webp",
+    "image": "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/00-capa-vitrine.webp",
     "priceStatus": "final",
     "variants": [
       {
@@ -250,7 +250,7 @@
       }
     ]
   },
-  "storefrontCardHtml": "<article class=\"shop-product-card\" data-shop-item data-category=\"camisetas\" data-availability=\"available\" aria-labelledby=\"card-monte-carmelo-title\"><a class=\"shop-product-image\" href=\"/pages/produto-camiseta-monte-carmelo.html\" aria-label=\"Camiseta Monte Carmelo — São João da Cruz\"><img src=\"/assets/img/loja/monte-carmelo/00-capa-vitrine.webp\" width=\"1440\" height=\"1080\" loading=\"lazy\" decoding=\"async\" alt=\"Camiseta Monte Carmelo preta, frente e costas\"/></a><div class=\"shop-product-info\"><h3 id=\"card-monte-carmelo-title\"><a href=\"/pages/produto-camiseta-monte-carmelo.html\">Camiseta Monte Carmelo — São João da Cruz</a></h3><p class=\"shop-price\"><small>Produção sob demanda</small><strong>R$ 109,90 <span>+ frete</span></strong></p><a class=\"shop-cart-add shop-cart-choose\" href=\"/pages/produto-camiseta-monte-carmelo.html\">Escolher cor e tamanho <span aria-hidden=\"true\">→</span></a><p class=\"shop-product-state\">P, M, G e GG · disponibilidade confirmada antes de comprar</p></div></article>",
+  "storefrontCardHtml": "<article class=\"shop-product-card\" data-shop-item data-category=\"camisetas\" data-availability=\"available\" aria-labelledby=\"card-monte-carmelo-title\"><a class=\"shop-product-image\" href=\"/pages/produto-camiseta-monte-carmelo.html\" aria-label=\"Camiseta Monte Carmelo — São João da Cruz\"><img src=\"/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/00-capa-vitrine.webp\" width=\"1440\" height=\"1080\" loading=\"lazy\" decoding=\"async\" alt=\"Camiseta Monte Carmelo preta, frente e costas\"/></a><div class=\"shop-product-info\"><h3 id=\"card-monte-carmelo-title\"><a href=\"/pages/produto-camiseta-monte-carmelo.html\">Camiseta Monte Carmelo — São João da Cruz</a></h3><p class=\"shop-price\"><small>Produção sob demanda</small><strong>R$ 109,90 <span>+ frete</span></strong></p><a class=\"shop-cart-add shop-cart-choose\" href=\"/pages/produto-camiseta-monte-carmelo.html\">Escolher cor e tamanho <span aria-hidden=\"true\">→</span></a><p class=\"shop-product-state\">P, M, G e GG · disponibilidade confirmada antes de comprar</p></div></article>",
   "requirements": [
     "assets verified",
     "supplier colors verified",
