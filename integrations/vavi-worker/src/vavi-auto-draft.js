@@ -6,6 +6,7 @@ import {obtainVaviAccessToken} from './vavi-auth.js';
 import {isCorIesuAssistedSku} from './cor-iesu-assist.js';
 import {isAccessorySku,accessoryDesign} from './cor-iesu-accessories.js';
 
+import {isMonteCarmeloSku} from './monte-carmelo-assist.js';
 const ID=/^ord_[a-f0-9]{32}$/;
 const LIMIT=3;
 const INFINITEPAY_NSU=/^[A-Za-z0-9_.:-]{6,120}$/;
@@ -84,7 +85,9 @@ export async function dispatchVaviDraft(env,orderId,sendDraft=createVaviDraft,
     if(!delivery)throw new CatalogError('delivery_not_found','Dados protegidos indisponíveis.',503);
     const buyer=await decryptDelivery(orderId,delivery,env.DELIVERY_ENCRYPTION_KEY_B64);
     const items=(itemsResult.results||[]).map(x=>({
-      name:isCorIesuAssistedSku(x.sku)
+      name:isMonteCarmeloSku(x.sku)
+        ? (x.label+' | VAVI design D000012, DTF 2 áreas (Nada · Todo frente; Monte de Perfeição costas); conferir cor e tamanho').slice(0,180)
+        : isCorIesuAssistedSku(x.sku)
         ? (x.label+' | VAVI design D000007, DTF 2 áreas (medalhão frente; gravura costas)').slice(0,180)
         : isAccessorySku(x.sku)
           ? (x.label+' | VAVI design '+accessoryDesign(x.sku)+', DTF 1 área (frente); conferir a variante física antes de produzir').slice(0,180)
