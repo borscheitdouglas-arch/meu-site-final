@@ -219,7 +219,9 @@ def main():
             expect(page.locator('#product-amount')).to_contain_text('109,90')
             page.locator('[data-size-choice="P"]').click()
             expect(page.locator('#checkout-product-name')).to_contain_text('Marrom P')
-            page.locator('[data-color-choice="preto"]').click()
+            page.locator('input[name="corIesuColor"][value="preto"]').evaluate('el => el.click()')
+            expect(page.locator('input[name="corIesuColor"][value="preto"]')).to_be_checked()
+            expect(page.locator('#checkout-selected-color')).to_have_text('Preto')
             expect(page.locator('#ship-quote')).to_be_disabled()
             expect(page.locator('#pay-now')).to_be_disabled()
             state['checkout_enabled']=False
