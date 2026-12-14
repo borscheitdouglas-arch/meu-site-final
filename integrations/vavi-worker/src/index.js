@@ -109,40 +109,44 @@ export default {
         // A liberação global mantém a compatibilidade com a camiseta.
         // Outras peças só são anunciadas para checkout após D1 verificado,
         // preço tabelado e configuração logística individual válida.
-        const availableSkus=[];
-        for(const sku of ALL_DIRECT_SKUS){
+        // Uma leitura de custo Cor Iesu por requisição; demais variantes
+        // são avaliadas em lotes paralelos, mantendo as validações originais.
+        let corCost;
+        const checkSku=async sku=>{
           const variant=await loadVariant(env.DB,sku);
           if(!variant || variant.product_enabled!==1 ||
              variant.product_verified!==1 || variant.available!==1 ||
-             !approvedSaleVariant(sku,variant.price_cents))continue;
-          if(isMonteCarmeloSku(sku) && !(await loadMonteCarmeloCost(env.DB,sku)))continue;
-          if(isAccessorySku(sku) && !(await loadApprovedAccessoryCost(env.DB,sku)))continue;
+             !approvedSaleVariant(sku,variant.price_cents))return false;
+          const mc=isMonteCarmeloSku(sku), accessory=isAccessorySku(sku);
+          const cost=mc?await loadMonteCarmeloCost(env.DB,sku):
+            accessory?await loadApprovedAccessoryCost(env.DB,sku):null;
+          if((mc||accessory)&&!cost)return false;
           try{
             shippingPayload('01001000',[{sku,quantity:1}],env.VAVI_SHIPPING_PRODUCTS_JSON);
-            availableSkus.push(sku);
+            return true;
           }catch(error){
-            // Ficha publicada + SKU/custo observados no D1 permitem simulação
-            // via API VAVI, sem inventar identificador ou custo no navegador.
             if(!(error instanceof CatalogError) ||
               error.code!=='shipping_product_unverified' ||
-              !canQuotePublishedPackage(sku))continue;
-            if(isMonteCarmeloSku(sku)){
-              if(await loadMonteCarmeloCost(env.DB,sku))availableSkus.push(sku);
-            }else if(isCorIesuAssistedSku(sku)){
-              if(await loadCorIesuAssistedCost(env.DB,sku))availableSkus.push(sku);
-            }else if(isAccessorySku(sku)){
-              if(await loadApprovedAccessoryCost(env.DB,sku))availableSkus.push(sku);
-            }else{
-              const row=await env.DB.prepare(
-                'SELECT supplier_variant_sku,observed_total_cents '+
-                'FROM supplier_variant_cost_observations WHERE internal_sku=? LIMIT 1'
-              ).bind(sku).first();
-              if(/^\d{7}$/.test(String(row?.supplier_variant_sku||'')) &&
-                Number.isSafeInteger(row?.observed_total_cents) &&
-                row.observed_total_cents>0)
-                availableSkus.push(sku);
+              !canQuotePublishedPackage(sku))return false;
+            if(mc||accessory)return Boolean(cost);
+            if(isCorIesuAssistedSku(sku)){
+              corCost??=loadCorIesuAssistedCost(env.DB,sku);
+              return Boolean(await corCost);
             }
+            const row=await env.DB.prepare(
+              'SELECT supplier_variant_sku,observed_total_cents '+
+              'FROM supplier_variant_cost_observations WHERE internal_sku=? LIMIT 1'
+            ).bind(sku).first();
+            return /^\d{7}$/.test(String(row?.supplier_variant_sku||'')) &&
+              Number.isSafeInteger(row?.observed_total_cents) &&
+              row.observed_total_cents>0;
           }
+        };
+        const availableSkus=[];
+        for(let i=0;i<ALL_DIRECT_SKUS.length;i+=6){
+          const group=ALL_DIRECT_SKUS.slice(i,i+6);
+          const approved=await Promise.all(group.map(checkSku));
+          availableSkus.push(...group.filter((_,j)=>approved[j]));
         }
         const checkoutEnabled=checked.every(Boolean);
         return json({checkoutEnabled,paymentProvider:env.INFINITEPAY_CHECKOUT_ENABLED==='true'?'infinitepay':'mercadopago',availableSkus,

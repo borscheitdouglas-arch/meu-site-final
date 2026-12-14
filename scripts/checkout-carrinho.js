@@ -27,12 +27,15 @@ const fail=text=>{
   link.textContent=' Voltar ao carrinho';status.append(link);
 };
 const request=async(path,body)=>{
-  const res=await fetch(API+path,{
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),18000);
+  let res;
+  try {res=await fetch(API+path,{
     mode:'cors',cache:'no-store',
     ...(body?{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify(body)}:{}),
-    signal:AbortSignal.timeout(18000)
-  });
+    signal:controller.signal
+  });}finally{clearTimeout(timer);}
   const data=await res.json().catch(()=>({}));
   if(!res.ok)throw new Error(data.error||'service_unavailable');
   return data;

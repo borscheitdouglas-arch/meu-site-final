@@ -78,8 +78,9 @@ jobs:
           d=json.load(open('/tmp/readiness.json'))
           assert d.get('checkoutEnabled') is True
           assert d.get('paymentProvider')=='infinitepay'
-          assert not any(s.startswith('monte-carmelo-') for s in d.get('availableSkus',[]))
-          print('Checkout atual disponível; novo produto ainda bloqueado.')
+          expected={'monte-carmelo-'+c+'-'+s for c in ('preto','off-white','vermelho') for s in ('p','m','g','gg')}
+          assert {s for s in d.get('availableSkus',[]) if s.startswith('monte-carmelo-')}==expected
+          print('Checkout atual disponível; as 12 variantes publicadas continuam ativas.')
           PY
       - name: Preparar Chromium para testar a compra em ambiente simulado
         if: always()

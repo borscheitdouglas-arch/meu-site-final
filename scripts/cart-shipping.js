@@ -161,6 +161,7 @@
       const id=sequence;
       controller=new AbortController();
       const currentController=controller;
+      const timeout=setTimeout(()=>currentController.abort(),18000);
       button.disabled=true;
       status.textContent='Consultando as transportadoras...';
       try {
@@ -169,7 +170,7 @@
           method:'POST',mode:'cors',cache:'no-store',
           headers:{'Content-Type':'application/json'},
           body:JSON.stringify(multiple?{zipCode,items}:{zipCode,sku}),
-          signal:AbortSignal.any([currentController.signal,AbortSignal.timeout(15000)])
+          signal:currentController.signal
         });
         const data=await response.json().catch(()=>({}));
         if (id!==sequence || state!==local || digits(input.value)!==zipCode) return;
@@ -221,6 +222,7 @@
           ' Solicite uma cotação antes de pagar.';
         draw();
       } finally {
+        clearTimeout(timeout);
         if(id===sequence && state===local) {
           controller=null;button.disabled=false;
         }

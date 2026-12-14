@@ -197,7 +197,7 @@
       const remove=makeButton('Remover',()=>updateQty(item.id,item.variant,0));
       remove.className='cart-remove';
       qty.append(minus,amount,plus,remove);content.append(qty);
-      if (ready && readySkus.has(variant.sku) && combined && (!allReady || !combinedAllowed)) {
+      if (variant.sku && (!ready || readySkus.has(variant.sku)) && combined && (!allReady || !combinedAllowed)) {
         const buyOne = make('a','cart-terms-link','Comprar 1 unidade separadamente →');
         buyOne.href = item.id === 'camiseta-salve-regina'
           ? '/pages/checkout-salve-regina.html?size=' + encodeURIComponent(variant.code)
@@ -234,7 +234,8 @@
     const directSku = single
       ? findVariant(catalog.get(cart[0].id),cart[0].variant)?.sku
       : null;
-    const direct = Boolean(ready && single && readySkus.has(directSku));
+    // Navegar para a revisão não autoriza pagamento; o checkout consulta o servidor.
+    const direct = Boolean(single && directSku && !hasPending && (!ready || readySkus.has(directSku)));
     const multiple=Boolean(ready && multiReady && !single && !hasPending &&
       cart.every(item=>{
         const sku=findVariant(catalog.get(item.id),item.variant)?.sku;
@@ -299,6 +300,7 @@
       explanation.id='cart-payment-explanation';
       explanation.setAttribute('role','status');
       aside.append(explanation);
+      if(!ready){const retry=makeButton('Verificar disponibilidade novamente',async()=>{retry.disabled=true;retry.textContent='Verificando…';ready=await checkReady();renderCart();});retry.className='cart-action';aside.append(retry);}
     }
     const shippingItems=cart.map(item=>{
       const variant=findVariant(catalog.get(item.id),item.variant);
@@ -318,7 +320,7 @@
       total.amount.textContent=quote && !hasPending
         ? money(knownTotal+quote.shippingCents)
         : 'A calcular';
-      // O botão de checkout não depende da cotação antecipada na sacola.
+      // O botão fica imediatamente após a área de frete, inclusive após nova cotação.
     }});
     const explanation=make('div','cart-trust');
     explanation.append(
@@ -345,7 +347,7 @@
   async function checkReady() {
     try {
       const controller=new AbortController();
-      const timeout=setTimeout(()=>controller.abort(),8000);
+      const timeout=setTimeout(()=>controller.abort(),18000);
       let res;
       try { res=await fetch(API+'/api/checkout/live/readiness',{
         cache:'no-store',mode:'cors',signal:controller.signal
@@ -494,7 +496,12 @@
       }
     }
     if (document.getElementById('cart-root')) {
-      ready=await checkReady();renderCart();
+      ready=await checkReady();
+      // Para um SKU ativo, o botão unitário já existe. Não reconstruir o
+      // formulário de CEP enquanto o cliente estiver fazendo sua cotação.
+      const current=rows();
+      const sku=current.length===1&&current[0].qty===1?findVariant(catalog.get(current[0].id),current[0].variant)?.sku:null;
+      if(!sku||(ready&&!readySkus.has(sku)))renderCart();
     }
   }
   if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',init);

@@ -74,11 +74,15 @@
   fallback.textContent='Voltar ao carrinho';
   const unavailable=()=>{
     error('Não foi possível confirmar a disponibilidade do pagamento agora. Tente novamente mais tarde ou entre em contato com a loja.');
-    notice.append(' ',fallback);
+    notice.append(' ',fallback,' · ');
+    const retry=document.createElement('button');retry.type='button';retry.textContent='Tentar novamente';retry.addEventListener('click',()=>location.reload());notice.append(retry);
   };
   const getJson=async(url,options={})=>{
-    const response=await fetch(url,{cache:'no-store',mode:'cors',
-      signal:AbortSignal.timeout(18000),...options});
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),18000);
+    let response;
+    try{response=await fetch(url,{cache:'no-store',mode:'cors',signal:controller.signal,...options});}
+    finally{clearTimeout(timeout);}
     const data=await response.json().catch(()=>({}));
     if(!response.ok){
       const problem=new Error(data?.error||'service_unavailable');
@@ -424,6 +428,6 @@
   if(requestedSku && !extra && !visualPreview){
     unavailable();
   }else{
-    init();
+    init().catch(()=>{container.hidden=true;unavailable();});
   }
 })();

@@ -79,6 +79,8 @@ def main() -> None:
             page.get_by_role("button", name="Consultar frete").click()
             expect(page.get_by_text("Transportadora de teste", exact=True)).to_be_visible(timeout=12000)
             assert expected_skus[-1] == sku
+            expect(page.locator("a.cart-action-primary")).to_have_attribute("href","/pages/checkout-salve-regina.html?sku="+sku)
+            expect(page.locator("a.cart-action-primary")).to_be_visible()
         print("PASS: quatro acessórios consultam frete pelo SKU correto")
 
         cart_with([{"id": "bone-cor-iesu-sacratissimum", "variant": "preto", "qty": 2}])
@@ -90,7 +92,7 @@ def main() -> None:
         # Botão sem SKU deve levar à escolha da variação.
         page.goto(BASE + "/pages/loja.html", wait_until="domcontentloaded")
         page.wait_for_function("Boolean(window.Cart)")
-        page.locator('[data-cart-buy="camiseta-cor-iesu-sacratissimum"]').click()
+        page.locator('.shop-product-card a.shop-product-image[href="/pages/produto-camiseta-cor-iesu-sacratissimum.html"]').click()
         expect(page).to_have_url(re.compile(r"/pages/produto-camiseta-cor-iesu-sacratissimum.html"), timeout=12000)
         print("PASS: botão da camiseta abre seleção de cor e tamanho")
         browser.close()
