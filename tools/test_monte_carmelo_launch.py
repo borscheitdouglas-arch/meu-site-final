@@ -52,7 +52,11 @@ def main():
             expect(page.locator('#mc-color option')).to_have_count(3)
             expect(page.locator('#mc-size option')).to_have_count(4)
             expect(page.locator('#mc-add')).to_be_disabled()
-            expect(page.locator('#mc-buy')).to_be_disabled()
+            expect(page.locator('#mc-buy')).to_be_enabled()
+            page.locator('#mc-buy').click()
+            expect(page.locator('#checkout-container')).to_be_hidden()
+            expect(page.locator('#checkout-readiness')).to_contain_text('Não foi possível confirmar')
+            page.goto(url,wait_until='networkidle')
             for img in page.locator('img[src*="/monte-carmelo/"]').all():
                 img.evaluate("async e => {await e.decode(); if(!e.naturalWidth) throw Error('image missing')}")
             for width in (320,390,768,1440):
