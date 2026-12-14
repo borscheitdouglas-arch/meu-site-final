@@ -1,9 +1,5 @@
-/* Checkout individual: mesmo padrão visual do checkout moderno do carrinho.
- * APENAS desktop. A experiência mobile aprovada continua inalterada.
- * Não altera lógica de preço, frete, pagamento nem dados de clientes.
- */
-@media (min-width: 881px) {
-  :root {color-scheme:light;}
+/* Continuidade visual do carrinho — todas as telas. */
+:root {color-scheme:light;background:#f5f2ec;color:#183239;}
 
   body.checkout-single-modern {
     margin:0;
@@ -20,7 +16,7 @@
     width:min(1240px,100%);
     max-width:1240px;
     margin:0 auto;
-    padding:30px clamp(24px,3.6vw,48px) 58px;
+    padding:29px clamp(18px,3.6vw,48px) 65px;
   }
   body.checkout-single-modern main > .eyebrow {
     margin:0 0 9px;
@@ -30,9 +26,9 @@
     text-transform:uppercase;
   }
   body.checkout-single-modern main > h1 {
-    margin:7px 0 13px;
+    margin:0 0 18px;
     color:#17363d;
-    font:700 clamp(30px,3.2vw,41px)/1.16 'Cinzel',Georgia,serif;
+    font:700 clamp(29px,3.4vw,42px)/1.18 'Cinzel',Georgia,serif;
     letter-spacing:-.025em;
   }
   body.checkout-single-modern #checkout-selection {
@@ -46,7 +42,7 @@
     width:fit-content;
     max-width:100%;
     margin:0 0 17px;
-    padding:10px 15px;
+    padding:12px 17px;
     gap:14px;
     border:1px solid #e3ded4;
     border-radius:9px;
@@ -62,8 +58,8 @@
   body.checkout-single-modern .checkout-steps .step-number {
     display:inline-grid;
     place-items:center;
-    width:29px;
-    height:29px;
+    width:30px;
+    height:30px;
     border:1px solid #cbd0cc;
     border-radius:50%;
     color:#70807f;
@@ -71,8 +67,9 @@
   }
   body.checkout-single-modern .checkout-steps [aria-current="step"] {color:#193a40;}
   body.checkout-single-modern .checkout-steps [aria-current="step"] .step-number {
-    border-color:#17454d;
-    background:#17454d;
+    border-color:#173f46;
+    background:#173f46;
+    box-shadow:0 0 0 3px #e4dfd3;
     color:#fffaf0;
   }
   body.checkout-single-modern #checkout-readiness {
@@ -96,7 +93,7 @@
 
   body.checkout-single-modern #sale-checkout {
     display:grid;
-    grid-template-columns:minmax(0,1.62fr) minmax(315px,.92fr);
+    grid-template-columns:minmax(0,1.62fr) minmax(330px,.92fr);
     gap:clamp(20px,2.5vw,30px);
     align-items:start;
     min-width:0;
@@ -196,7 +193,7 @@
     color:#203b40;
     color-scheme:light;
     box-shadow:none;
-    font:500 15px/1.45 'Inter',Arial,sans-serif;
+    font:500 16px/1.45 'Inter',Arial,sans-serif;
   }
   body.checkout-single-modern .checkout-product select {
     width:min(250px,100%);
@@ -438,9 +435,8 @@
     background:#aeb4ac;
     color:#233a3c;
   }
-}
 
-/* Laptops compactos recebem uma coluna confortável, sem mudar o celular. */
+/* Laptops compactos mantêm duas colunas confortáveis. */
 @media (min-width:881px) and (max-width:1050px) {
   body.checkout-single-modern #sale-checkout {
     grid-template-columns:minmax(0,1.5fr) minmax(285px,.9fr);
@@ -453,4 +449,48 @@
   body.checkout-single-modern .checkout-product img {width:75px;height:75px;}
   body.checkout-single-modern .checkout-panel {padding:20px;}
   body.checkout-single-modern .checkout-summary {padding:21px;}
+}
+
+/* Mesma hierarquia e respiro do carrinho, também em telefones. */
+body.checkout-single-modern a {color:#28575e;}
+body.checkout-single-modern .checkout-summary a {color:#f0dfbe;}
+body.checkout-single-modern .checkout-grid label:not(.shipping-choice):not(.confirm) {overflow-wrap:anywhere;}
+body.checkout-single-modern .checkout-summary .total p {flex-wrap:wrap;}
+body.checkout-single-modern .checkout-summary .total p strong {max-width:100%;white-space:normal;}
+body.checkout-single-modern .checkout-panel .hint {color:#5b6a6b;font-size:12px;}
+body.checkout-single-modern .checkout-info-note {margin:22px 0 12px;}
+body.checkout-single-modern .checkout-summary .pay {box-shadow:0 4px 10px rgba(0,0,0,.11);}
+body.checkout-single-modern .checkout-summary .pay:disabled {box-shadow:none;}
+body.checkout-single-modern #checkout-readiness button {margin:4px 0;padding:7px 12px;border:1px solid #c6a165;background:#fffefa;color:#183239;}
+body.checkout-single-modern .confirm {display:grid;grid-template-columns:18px minmax(0,1fr);align-items:start;}
+body.checkout-single-modern .confirm > a {grid-column:2;}
+@media(max-width:880px){
+  body.checkout-single-modern #sale-checkout {grid-template-columns:minmax(0,1fr);gap:18px;}
+  body.checkout-single-modern .checkout-sidebar {position:static;}
+}
+@media(max-width:600px){
+  body.checkout-single-modern > main {padding:20px 15px 44px;}
+  body.checkout-single-modern main > h1 {margin:0 0 14px;}
+  body.checkout-single-modern .checkout-steps {box-sizing:border-box;width:100%;justify-content:space-between;padding:10px 9px;gap:4px;margin:0 0 16px;flex-wrap:nowrap;}
+  body.checkout-single-modern .checkout-steps li {gap:5px;font-size:10px;}
+  body.checkout-single-modern .checkout-steps li+li::before {width:8px;margin-right:1px;}
+  body.checkout-single-modern .checkout-steps .step-number {width:25px;height:25px;font-size:11px;}
+  body.checkout-single-modern .checkout-panel,body.checkout-single-modern .checkout-summary {padding:18px 15px;}
+  body.checkout-single-modern .checkout-field-grid {grid-template-columns:minmax(0,1fr);gap:13px;}
+  body.checkout-single-modern .checkout-field-wide {grid-column:auto;}
+  body.checkout-single-modern .checkout-ship-form {grid-template-columns:minmax(0,1fr);}
+  body.checkout-single-modern .checkout-ship-form button.secondary {width:100%;}
+  body.checkout-single-modern .checkout-product {grid-template-columns:76px minmax(0,1fr);gap:12px;}
+  body.checkout-single-modern .checkout-product img {width:76px;height:76px;}
+  body.checkout-single-modern .checkout-product strong {font-size:18px;}
+  body.checkout-single-modern #ship-choices {padding:9px;}
+  body.checkout-single-modern .shipping-choice {grid-template-columns:18px minmax(0,1fr) auto;gap:8px;padding:10px;}
+  body.checkout-single-modern .shipping-choice-price {grid-column:auto;}
+}
+@media(max-width:380px){
+  body.checkout-single-modern .checkout-steps {padding-inline:6px;}
+  body.checkout-single-modern .checkout-steps li {font-size:9px;gap:3px;}
+  body.checkout-single-modern .checkout-steps li+li::before {display:none;}
+  body.checkout-single-modern .shipping-choice {grid-template-columns:18px minmax(0,1fr);}
+  body.checkout-single-modern .shipping-choice-price {grid-column:2;}
 }
