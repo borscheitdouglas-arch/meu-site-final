@@ -54,20 +54,20 @@
     ]
   },
   "gallery": {
-    "status": "prepared_locally_pending_binary_upload",
+    "status": "nine_webp_files_verified_on_branch",
     "format": "webp",
     "aspectRatio": "4:3",
     "illustrative": true,
     "images": [
-      "/assets/img/loja/monte-carmelo/00-capa-vitrine.webp",
-      "/assets/img/loja/monte-carmelo/01-masculino-frente.webp",
-      "/assets/img/loja/monte-carmelo/02-masculino-costas.webp",
-      "/assets/img/loja/monte-carmelo/03-feminino-frente.webp",
-      "/assets/img/loja/monte-carmelo/04-feminino-costas.webp",
-      "/assets/img/loja/monte-carmelo/05-detalhe-frente.webp",
-      "/assets/img/loja/monte-carmelo/06-detalhe-costas.webp",
-      "/assets/img/loja/monte-carmelo/07-arte-frontal.webp",
-      "/assets/img/loja/monte-carmelo/08-arte-costas.webp"
+      "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/00-capa-vitrine.webp",
+      "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/01-masculino-frente.webp",
+      "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/02-masculino-costas.webp",
+      "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/03-feminino-frente.webp",
+      "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/04-feminino-costas.webp",
+      "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/05-detalhe-frente.webp",
+      "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/06-detalhe-costas.webp",
+      "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/07-arte-frontal.webp",
+      "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/08-arte-costas.webp"
     ]
   },
   "supplierIntegration": {
