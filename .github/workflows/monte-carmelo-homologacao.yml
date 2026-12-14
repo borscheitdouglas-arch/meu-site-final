@@ -89,3 +89,17 @@ jobs:
       - name: Testar as 12 variantes no navegador sem cobrança
         if: always()
         run: python3 tools/test_monte_carmelo_launch.py
+      - name: Empacotar Worker candidato sem implantar nem incluir segredos
+        if: always()
+        working-directory: integrations/vavi-worker
+        run: |
+          npm exec --yes --package=esbuild@0.25.12 -- esbuild src/index.js --bundle --format=esm --platform=browser --target=es2022 --outfile=/tmp/monte-carmelo-worker.mjs
+          python3 - <<'PY'
+          import base64, hashlib
+          from pathlib import Path
+          b=Path('/tmp/monte-carmelo-worker.mjs').read_bytes()
+          print('MC98_BUNDLE_SHA256:'+hashlib.sha256(b).hexdigest())
+          s=base64.b64encode(b).decode()
+          for i in range(0,len(s),3000):
+              print('MC98_BUNDLE_CHUNK:'+str(i//3000)+':'+s[i:i+3000])
+          PY
