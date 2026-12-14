@@ -18,13 +18,13 @@
   "description": "Camiseta inspirada na espiritualidade de São João da Cruz, com as artes Nada · Todo na frente e Monte de Perfeição nas costas.",
   "paragraphs": [
     "A espiritualidade carmelita inspira esta peça: na frente, a cruz sobre o Monte Carmelo e a expressão Nada · Todo; nas costas, uma interpretação artística do Monte de Perfeição, que evoca o desapego, a liberdade interior e a união com Deus.",
-    "Confeccionada em algodão penteado fio 30.1, com modelagem unissex e estampas em DTF na frente e nas costas. Escolha entre preta, off-white e vermelha, nos tamanhos P, M, G e GG.",
-    "Produção sob demanda. O preço é de R$ 109,90 por unidade, mais frete. As fotografias e os detalhes da galeria ilustram a versão preta; as outras cores são apresentadas pelas amostras de cor, sem fotografias específicas."
+    "Confeccionada em algodão penteado fio 30.1, com modelagem unissex e estampas em DTF na frente e nas costas. Explore dez cores na galeria; as opções de compra e os tamanhos P, M, G e GG dependem da disponibilidade cadastrada.",
+    "Produção sob demanda. O preço é de R$ 109,90 por unidade, mais frete. A galeria apresenta mockups ilustrativos das dez cores; as imagens com modelos e os detalhes de estampa ilustram a versão preta. As cores e os detalhes podem variar em relação à peça produzida."
   ],
   "features": [
     "Algodão fio 30.1 penteado, modelagem unissex.",
     "Duas estampas fixas em DTF.",
-    "Três cores e quatro tamanhos.",
+    "Dez cores ilustradas; compra conforme disponibilidade cadastrada.",
     "Venda de uma unidade por pedido."
   ],
   "reasons": [
@@ -34,6 +34,16 @@
   ],
   "photos": [
     "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/00-capa-vitrine.webp",
+    "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/cor-preto.webp",
+    "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/cor-off-white.webp",
+    "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/cor-vermelho.webp",
+    "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/cor-azul-marinho.webp",
+    "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/cor-verde-musgo.webp",
+    "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/cor-cinza-mescla.webp",
+    "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/cor-cinza-chumbo.webp",
+    "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/cor-caramelo.webp",
+    "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/cor-marrom.webp",
+    "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/cor-vinho.webp",
     "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/01-masculino-frente.webp",
     "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/02-masculino-costas.webp",
     "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/03-feminino-frente.webp",
@@ -45,6 +55,16 @@
   ],
   "photoLabels": [
     "Monte Carmelo — capa, frente e costas",
+    "Camiseta preta — mockup ilustrativo, frente e costas",
+    "Camiseta off-white — mockup ilustrativo, frente e costas",
+    "Camiseta vermelha — mockup ilustrativo, frente e costas",
+    "Camiseta azul-marinho — mockup ilustrativo, frente e costas",
+    "Camiseta verde-musgo — mockup ilustrativo, frente e costas",
+    "Camiseta cinza mescla — mockup ilustrativo, frente e costas",
+    "Camiseta cinza-chumbo — mockup ilustrativo, frente e costas",
+    "Camiseta caramelo — mockup ilustrativo, frente e costas",
+    "Camiseta marrom — mockup ilustrativo, frente e costas",
+    "Camiseta vinho — mockup ilustrativo, frente e costas",
     "Modelo masculino — frente",
     "Modelo masculino — costas",
     "Modelo feminino — frente",
@@ -666,7 +686,14 @@
     ]:isMonteCarmelo?[
       {slug:'preto',name:'Preta',hex:'#202024'},
       {slug:'off-white',name:'Off-white',hex:'#ebe5d5'},
-      {slug:'vermelho',name:'Vermelha',hex:'#ad202b'}
+      {slug:'vermelho',name:'Vermelha',hex:'#ad202b'},
+      {slug:'azul-marinho',name:'Azul-marinho',hex:'#1e2a4a'},
+      {slug:'verde-musgo',name:'Verde-musgo',hex:'#29463b'},
+      {slug:'cinza-mescla',name:'Cinza mescla',hex:'#a5a09d'},
+      {slug:'cinza-chumbo',name:'Cinza-chumbo',hex:'#494949'},
+      {slug:'caramelo',name:'Caramelo',hex:'#b98146'},
+      {slug:'marrom',name:'Marrom',hex:'#704a35'},
+      {slug:'vinho',name:'Vinho',hex:'#812f47'}
     ]:[];
     const defaultColor=isMonteCarmelo?'preto':'marrom';
     let chosenColor=defaultColor,showSelectedPhoto=null,syncColorFromGallery=()=>{},refreshColorChoices=()=>{};
@@ -713,7 +740,7 @@
       variant=(isEcobag&&variants.find(v=>v.code===preferredSize))||
         (isEcobag&&variants.find(v=>v.code==='M'))||variants.find(v=>v.code==='G')||variants[0];
       function renderPrice(){
-        variant=selectedVariant()||variants[0];
+        variant=isMonteCarmelo?selectedVariant():(selectedVariant()||variants[0]);
         price.textContent=Number.isInteger(variant?.priceCents)?money(variant.priceCents):'Preço a confirmar';
         if(isPreparation)priceNote.textContent=product.priceStatus==='defined'?
           'Preço regular para lançamento · indisponível para compra.':
@@ -780,7 +807,7 @@
             button.classList.toggle('is-selected',active);
             button.setAttribute('aria-pressed',String(active));
           });
-          if(!fromGallery&&!isMonteCarmelo)showSelectedPhoto?.(corIesuColors.indexOf(chosen)+1);
+          if(!fromGallery)showSelectedPhoto?.(corIesuColors.indexOf(chosen)+1);
           // Revalida preço, frete, carrinho e checkout após mudar de cor.
           if(changed)select.dispatchEvent(new Event('change',{bubbles:true}));
         };
@@ -799,10 +826,15 @@
         }
         colorGroup.append(legend,choices);
         chooseColor(defaultColor,true);
-        if(isMonteCarmelo)colorGroup.append(el('p','shop-single-limit-note','As fotos ilustram a versão preta. A cor escolhida será registrada no pedido.'));
+        if(isMonteCarmelo)colorGroup.append(el('p','shop-single-limit-note','Mockups ilustrativos da cor selecionada. As imagens com modelos ilustram a versão preta. Cores sem variante cadastrada ficam disponíveis apenas para visualização.'));
         refreshColorChoices=()=>chooseColor(chosenColor,true);
         syncColorFromGallery=index=>{
-          if(isMonteCarmelo)return;
+          if(isMonteCarmelo){
+            const match=photos[index]?.match(/\/cor-([a-z-]+)\.webp$/);
+            if(match){chooseColor(match[1],true);return;}
+            if(index===0 || /\/0[1-6]-/.test(photos[index]||''))chooseColor('preto',true);
+            return;
+          }
           if(index===0){chooseColor('marrom',true);return;}
           const color=corIesuColors[index-1];
           if(color)chooseColor(color.slug,true);
@@ -934,12 +966,12 @@
         proceed.textContent=units>1?
           'Revisar '+units+' '+unitLabel+(units===1?'':'s'):
           isCorIesuShirt||approved?'Comprar agora':
-          configured?'Comprar agora':'Tamanho indisponível';
+          configured?'Comprar agora':isMonteCarmelo?'Cor indisponível':'Tamanho indisponível';
         add.disabled=isPreparation||!configured||!validUnits||!window.Cart;
         proceed.disabled=isPreparation||!configured||!validUnits||
           (units>1&&!window.Cart);
         if(!isPreparation){
-          productStatus.textContent=!configured?'Variação em preparação':
+          productStatus.textContent=!configured?(isMonteCarmelo?'Cor indisponível para compra':'Variação em preparação'):
             approved||isCorIesuShirt?'Produção sob demanda':'Disponibilidade conferida no checkout';
           if(configured)priceNote.textContent=
             'Valor por unidade · frete confirmado antes do pagamento.';
@@ -972,6 +1004,7 @@
       state();document.addEventListener('douglas-cart-ready',state);
       select.addEventListener('change',()=>{
         renderPrice();feedback.textContent='';
+        if(isMonteCarmelo&&!selectedVariant()?.sku)feedback.textContent='Esta cor está disponível apenas para visualização.';
         if(isEcobag&&!isPreparation&&!variants.find(v=>v.code===select.value)?.sku)
           feedback.textContent='Este tamanho ainda não está disponível. Escolha M ou G para comprar.';
         state();refreshColorChoices();
