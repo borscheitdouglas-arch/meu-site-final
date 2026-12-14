@@ -49,6 +49,7 @@ jobs:
           assert d.get('ok') is True, 'Frete ainda não homologado'
           PY
       - name: Conferir disponibilidade do checkout existente sem cobrança
+        if: always()
         run: |
           curl --fail --silent --show-error --max-time 30 'https://douglas-loja-api.liturgia-gregoriano.workers.dev/api/checkout/live/readiness' -o /tmp/readiness.json
           python3 - <<'PY'
