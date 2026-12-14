@@ -19,9 +19,19 @@
   "colors": {
     "status": "pending_supplier_confirmation",
     "confirmedFromScreenshot": [
-      "preto"
+      "preto",
+      "off-white",
+      "vermelho"
     ],
-    "note": "Validar nomes e códigos das demais cores selecionadas na aba Loja e API."
+    "provisionalNames": [
+      "Azul-marinho",
+      "Verde-musgo",
+      "Cinza mescla",
+      "Cinza chumbo",
+      "Caramelo",
+      "Marrom",
+      "Vinho"
+    ]
   },
   "artwork": {
     "front": "Nada · Todo — Monte Carmelo",
@@ -64,8 +74,6 @@
     "mode": "fulfillment_only",
     "supplierRetailPrice": "leave_unset",
     "storePriceCents": 10990,
-    "baseCostCents": 5691,
-    "discountedCostCents": 5407,
     "designCode": "D000012",
     "confirmedVariants": [
       {
@@ -129,6 +137,7 @@
         "supplierVariantCode": "0000035"
       }
     ],
-    "note": "Não cadastrar preço de venda no fornecedor. Confirmar mecanismo existente de cotação e produção sem catálogo de revenda."
+    "note": "Não cadastrar preço de venda no fornecedor. Confirmar mecanismo existente de cotação e produção sem catálogo de revenda.",
+    "costStorage": "private D1 only"
   }
 }
