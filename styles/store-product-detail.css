@@ -693,21 +693,21 @@ body.shop-product-page #shop-single-root .shop-single-image-clip > img {
 
 /* Coleção Cor Iesu — 12 novos mockups com mesmo quadro 4:3.
    Miniaturas em faixa horizontal para não alongar a página do produto. */
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-imagebox {
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-imagebox {
   width:min(100%,426px);
   max-width:100%;
 }
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-image-clip {
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-image-clip {
   aspect-ratio:4 / 3;
   background:#e8e5de;
 }
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-image-clip > img {
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-image-clip > img {
   width:100%;
   height:100%;
   aspect-ratio:4 / 3;
   object-fit:contain;
 }
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-thumbs {
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-thumbs {
   display:flex;
   flex-wrap:nowrap;
   max-width:100%;
@@ -720,29 +720,29 @@ body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacr
   overscroll-behavior-inline:contain;
   scrollbar-width:thin;
 }
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-thumb {
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-thumb {
   flex:0 0 70px;
   width:70px;
   height:62px;
   scroll-snap-align:start;
 }
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-thumb img {
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-thumb img {
   width:100%;
   height:100%;
   object-fit:contain;
 }
 @media(max-width:540px){
-  body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-imagebox {
+  body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-imagebox {
     width:min(100%,322px);
   }
-  body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-thumb {
+  body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-thumb {
     flex-basis:62px;
     width:62px;
     height:56px;
   }
 }
 
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-photo-color {
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-photo-color {
   margin:9px 3px 0;
   font:600 12px/1.5 'Inter',sans-serif;
   letter-spacing:.01em;
@@ -752,7 +752,7 @@ body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacr
 
 
 /* Cor Iesu: seletor de cores diretamente acima dos tamanhos. */
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-color-group,
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-color-group,
 body.shop-product-page #shop-single-root[data-product-id="bone-cor-iesu-sacratissimum"] .shop-single-color-group{
   display:grid;gap:9px;min-width:0;margin:0 0 7px;padding:0;
   border:0;
@@ -820,36 +820,36 @@ body.shop-product-page #shop-single-root .shop-single-color-hint{
 
 /* Ficha Cor Iesu: decisões de compra primeiro, sem blocos longos ou duplicações.
    Todas as regras são restritas à camiseta Cor Iesu. */
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-summary h1 {
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-summary h1 {
   font-size:clamp(21px,2.15vw,26px);
   line-height:1.25;
   margin:0 0 7px;
 }
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-kicker {margin-bottom:5px;letter-spacing:.09em}
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-status {margin:0 0 9px;font-size:11px}
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-pricebox {
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-kicker {margin-bottom:5px;letter-spacing:.09em}
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-status {margin:0 0 9px;font-size:11px}
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-pricebox {
   padding:11px 15px;
   border-radius:8px;
 }
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-price {
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-price {
   font-size:clamp(26px,2.5vw,31px);
   margin:1px 0 2px;
 }
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-price-note {
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-price-note {
   font-size:11px;
   line-height:1.4;
 }
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-form {
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-form {
   padding:12px 0 0;
   gap:11px;
   scroll-margin-top:94px;
 }
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-color-group {gap:6px;margin:0;padding:0}
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-color-choices {
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-color-group {gap:6px;margin:0;padding:0}
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-color-choices {
   grid-template-columns:repeat(6,minmax(0,1fr));
   gap:6px;
 }
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-color-choice {
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-color-choice {
   min-height:56px;
   padding:5px 3px;
   gap:4px;
@@ -857,45 +857,45 @@ body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacr
   font-size:10px;
   line-height:1.15;
 }
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-color-swatch {
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-color-swatch {
   width:22px;
   height:22px;
 }
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-variant-group {gap:6px}
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-variant-chips {gap:7px}
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-variant-chip {
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-variant-group {gap:6px}
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-variant-chips {gap:7px}
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-variant-chip {
   min-width:45px;
   min-height:37px;
   padding:8px 11px;
 }
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-actions {
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-actions {
   grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);
   gap:9px;
   margin-top:1px;
 }
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-actions button {
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-actions button {
   min-height:51px;
   font-size:13px;
   font-weight:700;
   padding:10px 12px;
   border-radius:7px;
 }
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-actions button:last-child {
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-actions button:last-child {
   background:#e9c987;
   border-color:#e9c987;
   color:#14233a;
 }
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-feedback:not(:empty){
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-feedback:not(:empty){
   margin:2px 0 0;
 }
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-freight-disclosure {
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-freight-disclosure {
   margin:11px 0 4px;
   border:1px solid #cbb18050;
   border-radius:8px;
   background:#10233ad9;
   overflow:hidden;
 }
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-freight-disclosure > summary {
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-freight-disclosure > summary {
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -906,53 +906,53 @@ body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacr
   font:600 12px/1.45 'Inter',sans-serif;
   cursor:pointer;
 }
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-freight-disclosure > summary::-webkit-details-marker {display:none}
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-freight-disclosure > summary::after {
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-freight-disclosure > summary::-webkit-details-marker {display:none}
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-freight-disclosure > summary::after {
   content:"+";
   font:500 20px/1 'Inter',sans-serif;
 }
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-freight-disclosure[open] > summary::after {content:"−"}
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-freight-disclosure > summary:focus-visible {
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-freight-disclosure[open] > summary::after {content:"−"}
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-freight-disclosure > summary:focus-visible {
   outline:2px solid #f2d69e;
   outline-offset:-3px;
 }
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-freight-disclosure .shop-single-shipping {
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-freight-disclosure .shop-single-shipping {
   margin:0;
   padding:4px 14px 14px;
   background:transparent;
   border:0;
 }
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-freight-disclosure .shop-single-shipping > h2,
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-freight-disclosure .shop-single-shipping > p:first-of-type {display:none}
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-freight-disclosure .shop-single-shipping form {
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-freight-disclosure .shop-single-shipping > h2,
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-freight-disclosure .shop-single-shipping > p:first-of-type {display:none}
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-freight-disclosure .shop-single-shipping form {
   margin:4px 0;
 }
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-trust {
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-trust {
   padding:0;
   margin-top:7px;
   border:0;
   font-size:11px;
 }
 @media(max-width:650px){
-  body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-color-choices {
+  body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-color-choices {
     grid-template-columns:repeat(4,minmax(0,1fr));
     gap:6px;
   }
-  body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-color-choice {
+  body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-color-choice {
     min-height:54px;
     padding:5px 2px;
     font-size:10px;
   }
 }
 @media(max-width:380px){
-  body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-actions button {
+  body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-actions button {
     font-size:11.5px;
     padding:9px 6px;
   }
 }
 
 /* Quantidade Cor Iesu: seletor restaurado, compacto, subtotal sempre visível. */
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-quantity-group {
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-quantity-group {
   display:flex;
   align-items:center;
   flex-wrap:wrap;
@@ -960,11 +960,11 @@ body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacr
   row-gap:7px;
   margin-top:1px;
 }
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-quantity-group > .shop-single-field-label {
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-quantity-group > .shop-single-field-label {
   flex:0 0 auto;
   margin-right:1px;
 }
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-stepper {
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-stepper {
   flex:0 0 auto;
   display:grid;
   grid-template-columns:35px 44px 35px;
@@ -972,34 +972,34 @@ body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacr
   overflow:hidden;
   border-radius:6px;
 }
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-stepper-button {
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-stepper-button {
   min-height:38px;
   font-size:20px;
   line-height:1;
 }
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-form .shop-single-quantity-input {
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-form .shop-single-quantity-input {
   width:44px!important;
   min-height:38px!important;
   font-size:14px!important;
   text-align:center;
   -moz-appearance:textfield;
 }
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-form .shop-single-quantity-input::-webkit-inner-spin-button,
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-form .shop-single-quantity-input::-webkit-outer-spin-button {
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-form .shop-single-quantity-input::-webkit-inner-spin-button,
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-form .shop-single-quantity-input::-webkit-outer-spin-button {
   -webkit-appearance:none;
   margin:0;
 }
-body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-quantity-subtotal {
+body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-quantity-subtotal {
   flex:0 1 auto;
   color:#f0d39e;
   font:600 12px/1.45 'Inter',sans-serif;
   font-variant-numeric:tabular-nums;
 }
 @media (max-width:380px){
-  body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-quantity-group {
+  body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-quantity-group {
     column-gap:8px;
   }
-  body.shop-product-page #shop-single-root[data-product-id="camiseta-cor-iesu-sacratissimum"] .shop-single-quantity-subtotal {
+  body.shop-product-page #shop-single-root:is([data-product-id="camiseta-cor-iesu-sacratissimum"],[data-product-id="camiseta-monte-carmelo"]) .shop-single-quantity-subtotal {
     font-size:11px;
   }
 }
@@ -1221,3 +1221,7 @@ body.shop-product-page #shop-single-root.shop-single-physical .shop-single-quant
     font-size:clamp(21px,5vw,25px);
   }
 }
+
+/* Monte Carmelo: as nove fotos ilustram a mesma cor; três opções comerciais. */
+body.shop-product-page #shop-single-root[data-product-id="camiseta-monte-carmelo"] .shop-single-color-choices{grid-template-columns:repeat(3,minmax(0,1fr));max-width:340px;}
+body.shop-product-page #shop-single-root[data-product-id="camiseta-monte-carmelo"] .shop-single-color-group .shop-single-limit-note{margin:5px 0 0;font-size:11px;line-height:1.5;color:#5b6a6b;}
