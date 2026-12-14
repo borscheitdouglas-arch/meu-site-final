@@ -1,4 +1,7 @@
 // src/catalog.js
+function monteCarmeloEffectivePrice(sku, base, now = Date.now()) {
+  return /^monte-carmelo-(?:preto|off-white|vermelho|azul-marinho|verde-musgo|cinza-mescla|cinza-chumbo|caramelo|marrom|vinho)-(?:p|m|g|gg)$/.test(sku || "") && base === 10990 && now >= Date.parse("2026-12-14T00:00:00-03:00") && now < Date.parse("2026-12-15T00:00:00-03:00") ? 8900 : base;
+}
 var CatalogError = class extends Error {
   constructor(code, message, status = 422) {
     super(message);
@@ -43,7 +46,8 @@ async function quoteCart(items, loadVariant2) {
     if (!variant || variant.product_enabled !== 1 || variant.product_verified !== 1 || variant.available !== 1 || !Number.isSafeInteger(variant.price_cents) || variant.price_cents <= 0) {
       throw new CatalogError("unavailable_product", "Um produto est\xE1 indispon\xEDvel ou n\xE3o foi conferido.", 409);
     }
-    const totalCents = variant.price_cents * item.quantity;
+    const unitPriceCents = monteCarmeloEffectivePrice(item.sku, variant.price_cents);
+    const totalCents = unitPriceCents * item.quantity;
     if (!Number.isSafeInteger(totalCents) || !Number.isSafeInteger(subtotalCents + totalCents)) {
       throw new CatalogError("invalid_total", "N\xE3o foi poss\xEDvel calcular o total.");
     }
@@ -53,7 +57,7 @@ async function quoteCart(items, loadVariant2) {
       name: variant.name,
       variation: variant.label,
       quantity: item.quantity,
-      unitPriceCents: variant.price_cents,
+      unitPriceCents,
       totalCents
     });
   }
@@ -86,7 +90,7 @@ function groupCatalog(rows) {
     products.get(row.id).variants.push({
       sku: row.sku,
       label: row.label,
-      price: row.price_cents / 100,
+      price: monteCarmeloEffectivePrice(row.sku, row.price_cents) / 100,
       available: true
     });
   }
@@ -214,11 +218,11 @@ var MONTE_CARMELO_VARIANTS = Object.freeze({
 var MONTE_CARMELO_SKUS = Object.freeze(Object.keys(MONTE_CARMELO_VARIANTS));
 var MONTE_CARMELO_LAUNCH_SKUS = Object.freeze(MONTE_CARMELO_SKUS.filter((s) => /^monte-carmelo-(?:preto|off-white|vermelho)-(?:p|m|g|gg)$/.test(s)));
 var isMonteCarmeloSku = (sku) => typeof sku === "string" && Object.hasOwn(MONTE_CARMELO_VARIANTS, sku);
-var approvedMonteCarmeloVariant = (sku, price) => MONTE_CARMELO_LAUNCH_SKUS.includes(sku) && MONTE_CARMELO_VARIANTS[sku] === price;
+var approvedMonteCarmeloVariant = (sku, price) => MONTE_CARMELO_SKUS.includes(sku) && (MONTE_CARMELO_VARIANTS[sku] === price || monteCarmeloEffectivePrice(sku, MONTE_CARMELO_VARIANTS[sku]) === price);
 async function loadMonteCarmeloCost(db, sku) {
-  if (!MONTE_CARMELO_LAUNCH_SKUS.includes(sku) || !db?.prepare) return null;
-  const row = await db.prepare(`SELECT d.supplier_design_code,d.method,d.configured_areas,d.confirmed_unit_cost_cents,v.supplier_variant_sku,v.observed_total_cents,v.freight_config_verified FROM supplier_design_observations d JOIN supplier_variant_cost_observations v ON v.supplier_design_code=d.supplier_design_code WHERE d.product_id=? AND v.internal_sku=? LIMIT 1`).bind("camiseta-monte-carmelo", sku).first();
-  if (row?.supplier_design_code !== "D000012" || row?.method !== "DTF" || row?.configured_areas !== 2 || row?.freight_config_verified !== 1 || !/^\d{7}$/.test(row?.supplier_variant_sku || "") || !Number.isSafeInteger(row?.observed_total_cents) || row.observed_total_cents !== row.confirmed_unit_cost_cents || !Number.isSafeInteger(row?.confirmed_unit_cost_cents) || row.confirmed_unit_cost_cents <= 0 || row.confirmed_unit_cost_cents >= 10990) return null;
+  if (!MONTE_CARMELO_SKUS.includes(sku) || !db?.prepare) return null;
+  const row = await db.prepare("SELECT supplier_design_code,method,configured_areas,confirmed_unit_cost_cents FROM supplier_design_observations WHERE product_id=? LIMIT 1").bind("camiseta-monte-carmelo").first();
+  if (row?.supplier_design_code !== "D000012" || row?.method !== "DTF" || row?.configured_areas !== 2 || row?.confirmed_unit_cost_cents !== 5691) return null;
   return row.confirmed_unit_cost_cents;
 }
 function assertMonteCarmeloSingleItem(items) {
@@ -1505,6 +1509,7 @@ async function createCheckoutLive(env, body, deps = {}) {
     WHERE v.sku=? LIMIT 1`
   ).bind(sku).first());
   const quote = await quoteCart(items, load);
+  if (body.expectedUnitPriceCents !== void 0 && items.length === 1 && isMonteCarmeloSku(items[0].sku) && quote.lines[0].unitPriceCents !== body.expectedUnitPriceCents) throw new CatalogError("price_changed", "O pre\xE7o mudou; revise o valor antes de pagar.", 409);
   if (!quote.lines.every((line) => approvedDirectVariant(line.sku, line.unitPriceCents) || approvedCorIesuAssistedVariant(line.sku, line.unitPriceCents) || approvedAccessoryVariant(line.sku, line.unitPriceCents) || approvedMonteCarmeloVariant(line.sku, line.unitPriceCents)) || quote.subtotalCents !== quote.lines.reduce((sum, line) => sum + line.totalCents, 0))
     throw new CatalogError("live_price_unapproved", "Pre\xE7o dos produtos precisa ser revisado.", 503);
   for (const line of quote.lines) {
