@@ -133,7 +133,7 @@ export function provisionalCartPayload(zipCode,lines){
   const compositions=lines.map(line=>{
     const pkg=Object.hasOwn(PROVISIONAL_CART_PACKAGES,line.sku)?
       PROVISIONAL_CART_PACKAGES[line.sku]:null;
-    if(!pkg || !/^[0-9]{7}$/.test(line.supplierSku||'') ||
+    if(!pkg || (!/^[0-9]{7}$/.test(line.supplierSku||'') && !(COR_IESU_ASSISTED_SKUS.includes(line.sku)&&line.supplierSku===undefined)) ||
        !Number.isSafeInteger(line.unitCostCents) ||
        line.unitCostCents<1 || line.unitCostCents>10000000 ||
        !Number.isInteger(line.quantity) ||
@@ -142,7 +142,7 @@ export function provisionalCartPayload(zipCode,lines){
     totalCents += line.unitCostCents*line.quantity;
     totalWeight += pkg.weight*line.quantity;
     totalQty += line.quantity;
-    return {sku:line.supplierSku,amount:line.unitCostCents/100,
+    return {...(line.supplierSku?{sku:line.supplierSku}:{}),amount:line.unitCostCents/100,
       quantity:line.quantity,...pkg};
   });
   if(totalQty>30 || !Number.isSafeInteger(totalCents) ||
