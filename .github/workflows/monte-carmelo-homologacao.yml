@@ -12,8 +12,8 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - name: Verificar arquivos da galeria e cadastro
@@ -75,3 +75,11 @@ jobs:
           assert not any(s.startswith('monte-carmelo-') for s in d.get('availableSkus',[]))
           print('Checkout atual disponível; novo produto ainda bloqueado.')
           PY
+      - name: Preparar Chromium para testar a compra em ambiente simulado
+        if: always()
+        run: |
+          python3 -m pip install playwright==1.60.0
+          python3 -m playwright install --with-deps chromium
+      - name: Testar as 12 variantes no navegador sem cobrança
+        if: always()
+        run: python3 tools/test_monte_carmelo_launch.py
