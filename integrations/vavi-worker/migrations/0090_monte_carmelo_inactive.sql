@@ -1,7 +1,7 @@
 -- Monte Carmelo: cadastro inativo, sem custo privado, sem SKU VAVI presumido.
 -- Cores além das três primeiras: nomenclatura de trabalho, validar antes de ativar.
 -- Nunca executar ativação apenas com base neste arquivo.
-INSERT OR IGNORE INTO products (id,name,description,image,enabled,verified,sort_order) VALUES ('camiseta-monte-carmelo','Camiseta Monte Carmelo — São João da Cruz','Algodão penteado 30.1; DTF frente e costas; em homologação.','/assets/img/loja/monte-carmelo/00-capa-vitrine.webp',0,0,25);
+INSERT OR IGNORE INTO products (id,name,description,image,enabled,verified,sort_order) VALUES ('camiseta-monte-carmelo','Camiseta Monte Carmelo — São João da Cruz','Algodão penteado 30.1; DTF frente e costas; em homologação.','/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/00-capa-vitrine.webp',0,0,25);
 INSERT OR IGNORE INTO variants (sku,product_id,label,price_cents,available) VALUES
  ('monte-carmelo-preto-p','camiseta-monte-carmelo','Preta · P',10990,0),
  ('monte-carmelo-preto-m','camiseta-monte-carmelo','Preta · M',10990,0),
