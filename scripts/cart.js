@@ -496,7 +496,12 @@
       }
     }
     if (document.getElementById('cart-root')) {
-      ready=await checkReady();renderCart();
+      ready=await checkReady();
+      // Para um SKU ativo, o botão unitário já existe. Não reconstruir o
+      // formulário de CEP enquanto o cliente estiver fazendo sua cotação.
+      const current=rows();
+      const sku=current.length===1&&current[0].qty===1?findVariant(catalog.get(current[0].id),current[0].variant)?.sku:null;
+      if(!sku||(ready&&!readySkus.has(sku)))renderCart();
     }
   }
   if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',init);
