@@ -84,9 +84,9 @@ jobs:
           assert '47.114.592 DOUGLAS BORSCHEIT RODRIGUES ASSUMPCAO' in policies
           assert '47.114.592/0001-36' in policies
           assert 'Identificação fiscal em conferência' not in policies
-          assert 'A habilitação de pagamentos online depende dos controles internos da loja' in policies
+          assert 'sua aprovação depende da confirmação do pagamento pela InfinitePay' in policies
           assert 'Endereço comercial cadastrado no MEI' in policies
-          assert 'Não há ponto de venda ou atendimento presencial' in policies
+          assert 'Endereço para correspondência, sem atendimento presencial.' in policies
           assert 'MERCADOPAGO_LIVE_ACCESS_TOKEN' not in policies
 
           result_page=Path('pages/resultado-pagamento.html').read_text(encoding='utf-8')
