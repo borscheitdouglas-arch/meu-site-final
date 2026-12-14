@@ -6,6 +6,9 @@ on:
       - '.github/workflows/monte-carmelo-homologacao.yml'
       - 'integrations/vavi-worker/src/monte-carmelo-assist.js'
       - 'pages/produto-camiseta-monte-carmelo.html'
+      - 'scripts/product-detail.js'
+      - 'tools/test_monte_carmelo_launch.py'
+      - 'assets/img/loja/monte-carmelo/**'
       - 'content/drafts/monte-carmelo-launch.json'
       - 'sitemap.xml'
 permissions:
@@ -29,11 +32,13 @@ jobs:
           assert all(x['priceCents']==10990 for x in v)
           base=Path('assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja')
           images=sorted(base.glob('*.webp'))
-          assert len(images)==9
+          assert len(images)==19
+          colors={'preto','off-white','vermelho','azul-marinho','verde-musgo','cinza-mescla','cinza-chumbo','caramelo','marrom','vinho'}
+          assert {p.stem.removeprefix('cor-') for p in images if p.name.startswith('cor-')}==colors
           for p in images:
               b=p.read_bytes()
               assert b[:4]==b'RIFF' and b[8:12]==b'WEBP', p
-          print('9 WebP e 40 variantes verificadas')
+          print('19 WebP, 10 mockups por cor e 40 variantes verificadas')
           PY
       - name: Diagnosticar sitemap sem alterar o repositório
         run: |
