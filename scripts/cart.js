@@ -292,7 +292,7 @@
         : unavailable.length
           ? 'Alguns produtos deste carrinho ainda não estão liberados para pagamento. Para comprar os demais, remova temporariamente os itens indicados como sob consulta.'
           : checkoutForMultiple && !multiReady
-            ? 'O pagamento de várias unidades ou produtos juntos ainda não está habilitado. Ajuste o carrinho para uma unidade por pedido.'
+            ? 'O pagamento de carrinhos combinados está temporariamente indisponível. Tente novamente mais tarde.'
             : 'Não foi possível liberar o pagamento deste carrinho agora. Revise os itens ou tente novamente.';
       const explanation=make('p','cart-payment-note cart-payment-blocked',reason);
       explanation.id='cart-payment-explanation';
