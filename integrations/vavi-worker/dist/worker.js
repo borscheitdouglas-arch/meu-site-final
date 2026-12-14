@@ -2596,31 +2596,34 @@ var index_default = {
           const p = await loadVariant(env.DB, sku);
           return p && p.product_enabled === 1 && p.product_verified === 1 && p.available === 1 && approvedVariant(sku, p.price_cents);
         }));
-        const availableSkus = [];
-        for (const sku of ALL_DIRECT_SKUS) {
+        let corCost;
+        const checkSku = async (sku) => {
           const variant = await loadVariant(env.DB, sku);
-          if (!variant || variant.product_enabled !== 1 || variant.product_verified !== 1 || variant.available !== 1 || !approvedSaleVariant(sku, variant.price_cents)) continue;
-          if (isMonteCarmeloSku(sku) && !await loadMonteCarmeloCost(env.DB, sku)) continue;
-          if (isAccessorySku(sku) && !await loadApprovedAccessoryCost(env.DB, sku)) continue;
+          if (!variant || variant.product_enabled !== 1 || variant.product_verified !== 1 || variant.available !== 1 || !approvedSaleVariant(sku, variant.price_cents)) return false;
+          const mc = isMonteCarmeloSku(sku), accessory = isAccessorySku(sku);
+          const cost = mc ? await loadMonteCarmeloCost(env.DB, sku) : accessory ? await loadApprovedAccessoryCost(env.DB, sku) : null;
+          if ((mc || accessory) && !cost) return false;
           try {
             shippingPayload("01001000", [{ sku, quantity: 1 }], env.VAVI_SHIPPING_PRODUCTS_JSON);
-            availableSkus.push(sku);
+            return true;
           } catch (error) {
-            if (!(error instanceof CatalogError) || error.code !== "shipping_product_unverified" || !canQuotePublishedPackage(sku)) continue;
-            if (isMonteCarmeloSku(sku)) {
-              if (await loadMonteCarmeloCost(env.DB, sku)) availableSkus.push(sku);
-            } else if (isCorIesuAssistedSku(sku)) {
-              if (await loadCorIesuAssistedCost(env.DB, sku)) availableSkus.push(sku);
-            } else if (isAccessorySku(sku)) {
-              if (await loadApprovedAccessoryCost(env.DB, sku)) availableSkus.push(sku);
-            } else {
-              const row = await env.DB.prepare(
-                "SELECT supplier_variant_sku,observed_total_cents FROM supplier_variant_cost_observations WHERE internal_sku=? LIMIT 1"
-              ).bind(sku).first();
-              if (/^\d{7}$/.test(String(row?.supplier_variant_sku || "")) && Number.isSafeInteger(row?.observed_total_cents) && row.observed_total_cents > 0)
-                availableSkus.push(sku);
+            if (!(error instanceof CatalogError) || error.code !== "shipping_product_unverified" || !canQuotePublishedPackage(sku)) return false;
+            if (mc || accessory) return Boolean(cost);
+            if (isCorIesuAssistedSku(sku)) {
+              corCost ??= loadCorIesuAssistedCost(env.DB, sku);
+              return Boolean(await corCost);
             }
+            const row = await env.DB.prepare(
+              "SELECT supplier_variant_sku,observed_total_cents FROM supplier_variant_cost_observations WHERE internal_sku=? LIMIT 1"
+            ).bind(sku).first();
+            return /^\d{7}$/.test(String(row?.supplier_variant_sku || "")) && Number.isSafeInteger(row?.observed_total_cents) && row.observed_total_cents > 0;
           }
+        };
+        const availableSkus = [];
+        for (let i = 0; i < ALL_DIRECT_SKUS.length; i += 6) {
+          const group = ALL_DIRECT_SKUS.slice(i, i + 6);
+          const approved = await Promise.all(group.map(checkSku));
+          availableSkus.push(...group.filter((_, j) => approved[j]));
         }
         const checkoutEnabled = checked.every(Boolean);
         return json({
