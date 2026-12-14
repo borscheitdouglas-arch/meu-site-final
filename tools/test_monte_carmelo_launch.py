@@ -68,7 +68,7 @@ def main():
             for color in ('preto','off-white','vermelho'):
                 page.get_by_role('button',name='Selecionar cor '+{'preto':'Preta','off-white':'Off-white','vermelho':'Vermelha'}[color],exact=True).click()
                 for size in ('P','M','G','GG'):
-                    page.locator('.shop-single-variant-chip').get_by_text(size,exact=True).click()
+                    page.locator('.shop-single-variant-chips').get_by_role('button',name=size,exact=True).click()
                     expect(page.get_by_role('button',name='Adicionar ao carrinho',exact=True)).to_be_enabled()
                     expect(page.get_by_role('button',name='Comprar agora',exact=True)).to_be_enabled()
             page.locator('.shop-single-thumb').nth(4).click()
