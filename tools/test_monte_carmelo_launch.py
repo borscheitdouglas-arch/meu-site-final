@@ -52,7 +52,7 @@ def main():
             expect(page.locator('.shop-single-color-choice')).to_have_count(3)
             expect(page.locator('.shop-single-thumb')).to_have_count(9)
             expect(page.locator('.shop-single-variant-chip')).to_have_count(4)
-            expect(page.locator('.shop-single-quantity-input')).to_have_attribute('max','1')
+            expect(page.locator('.shop-single-quantity-input')).to_have_attribute('max','10')
             expect(page.get_by_role('button',name='Comprar agora',exact=True)).to_be_enabled()
             page.get_by_role('button',name='Comprar agora',exact=True).click()
             expect(page.locator('#checkout-container')).to_be_hidden()

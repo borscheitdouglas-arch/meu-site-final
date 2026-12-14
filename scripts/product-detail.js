@@ -25,7 +25,7 @@
     "Algodão fio 30.1 penteado, modelagem unissex.",
     "Duas estampas fixas em DTF.",
     "Três cores e quatro tamanhos.",
-    "Venda de uma unidade por pedido."
+    "Venda por unidade, com possibilidade de combinar produtos no carrinho."
   ],
   "reasons": [
     "Arte inspirada na tradição espiritual de São João da Cruz.",
@@ -647,7 +647,7 @@
     const isCorIesuShirt=product.id==='camiseta-cor-iesu-sacratissimum';
     const isMonteCarmelo=product.id==='camiseta-monte-carmelo';
     const colorShirt=isCorIesuShirt||isMonteCarmelo;
-    const singleUnit=isMonteCarmelo||product.id==='bone-cor-iesu-sacratissimum'||product.id==='ecobag-cor-iesu-sacratissimum';
+    const singleUnit=false; // O frete combinado é calculado pela VAVI.
     const isCorIesuBone=product.id==='bone-cor-iesu-sacratissimum';
     const isCorIesuAccessory=product.id==='bone-cor-iesu-sacratissimum'||product.id==='ecobag-cor-iesu-sacratissimum';
     // A primeira foto é a capa; as 11 opções de cor começam no índice 1.
@@ -1077,7 +1077,7 @@
       'Situação':isPreparation?'Em preparação':isShirt?'Compra online disponível':'Sob consulta'
     }));
     if(isMonteCarmelo){
-      infoBox.replaceChildren(el('h2','','Informações do produto'),specs({'Coleção':'Monte Carmelo','Material':detail.material,'Modelagem':'Unissex','Cores':'Preta, off-white e vermelha','Tamanhos':'P, M, G e GG','Estampas':'Nada · Todo na frente e Monte de Perfeição nas costas','Impressão':'DTF · frente e costas','Produção':'Sob demanda','Venda':'Uma unidade por pedido'}));
+      infoBox.replaceChildren(el('h2','','Informações do produto'),specs({'Coleção':'Monte Carmelo','Material':detail.material,'Modelagem':'Unissex','Cores':'Preta, off-white e vermelha','Tamanhos':'P, M, G e GG','Estampas':'Nada · Todo na frente e Monte de Perfeição nas costas','Impressão':'DTF · frente e costas','Produção':'Sob demanda','Venda':'Por unidade, com carrinho combinado'}));
       details.append(infoBox,desc);
     }else if(isCorIesuShirt){
       infoBox.replaceChildren(el('h2','','Informações do produto'),specs({

@@ -29,6 +29,29 @@ export function liveCheckoutReady(env) {
     env.VAVI_SHIPPING_PRODUCTS_JSON);
 }
 
+// Shared by cart preview and live checkout. Costs and product identities are server-side.
+export async function resolveCombinedShipping(env,zip,lines){
+  return Promise.all(lines.map(async line=>{
+    try{
+      shippingPayload(zip,[{sku:line.sku,quantity:1}],env.VAVI_SHIPPING_PRODUCTS_JSON);
+    }catch(error){
+      if(!(error instanceof CatalogError)||error.code!=='shipping_product_unverified'||!canQuotePublishedPackage(line.sku))throw error;
+    }
+    if(isCorIesuAssistedSku(line.sku)){
+      const cost=await loadCorIesuAssistedCost(env.DB,line.sku);
+      if(!Number.isSafeInteger(cost)||cost<=0)throw new CatalogError('shipping_product_unverified','Camiseta sem custo homologado.',409);
+      // VAVI accepts physical compositions without a variant SKU; do not invent it.
+      return {sku:line.sku,quantity:line.quantity,unitCostCents:cost};
+    }
+    const mc=isMonteCarmeloSku(line.sku),accessory=isAccessorySku(line.sku);
+    const approvedCost=mc?await loadMonteCarmeloCost(env.DB,line.sku):accessory?await loadApprovedAccessoryCost(env.DB,line.sku):null;
+    const row=await env.DB.prepare('SELECT supplier_variant_sku,observed_total_cents FROM supplier_variant_cost_observations WHERE internal_sku=? LIMIT 1').bind(line.sku).first();
+    if(!/^\d{7}$/.test(String(row?.supplier_variant_sku||''))||!Number.isSafeInteger(row?.observed_total_cents)||row.observed_total_cents<=0||((mc||accessory)&&(!Number.isSafeInteger(approvedCost)||approvedCost<=0)))
+      throw new CatalogError('shipping_product_unverified','Produto sem custo e ficha logística conferidos.',409);
+    return {sku:line.sku,quantity:line.quantity,supplierSku:row.supplier_variant_sku,unitCostCents:(mc||accessory)?approvedCost:row.observed_total_cents};
+  }));
+}
+
 export async function createCheckoutLive(env,body,deps={}) {
   if (!liveCheckoutReady(env))
     throw new CatalogError('live_checkout_disabled','Compra online ainda indisponível.',503);
@@ -38,10 +61,7 @@ export async function createCheckoutLive(env,body,deps={}) {
     !COR_IESU_ASSISTED_SKUS.includes(line.sku) &&
     !ACCESSORY_SKUS.includes(line.sku) && !MONTE_CARMELO_SKUS.includes(line.sku)))
     throw new CatalogError('live_product_unavailable','Produto não aprovado para venda.',409);
-  // Sem validação de embalagem conjunta, nunca cobrar frete de vários itens Cor Iesu.
-  assertCorIesuSingleItem(items);
-  assertMonteCarmeloSingleItem(items);
-  assertAccessorySingleItem(items);
+  // O frete combinado é reconferido no servidor antes de cobrar.
   const multiple=items.length!==1 || items[0].quantity!==1;
   if(multiple && env.LIVE_MULTICART_CHECKOUT_ENABLED!=='true')
     throw new CatalogError('live_multicart_disabled','Venda de carrinhos combinados ainda indisponível.',503);
@@ -76,24 +96,7 @@ export async function createCheckoutLive(env,body,deps={}) {
   if(multiple){
     // Só autorizar um carrinho de várias peças se CADA variante possuir
     // ficha individual aprovada. A prévia isolada (sem UUID) não libera vendas.
-    const packed=await Promise.all(quote.lines.map(async line=>{
-      try{
-        shippingPayload(zip,[{sku:line.sku,quantity:1}],env.VAVI_SHIPPING_PRODUCTS_JSON);
-      }catch(error){
-        if(!(error instanceof CatalogError) ||
-          error.code!=='shipping_product_unverified' ||
-          !canQuotePublishedPackage(line.sku))throw error;
-      }
-      const observation=await env.DB.prepare(
-        'SELECT supplier_variant_sku,observed_total_cents FROM supplier_variant_cost_observations '+
-        'WHERE internal_sku=? LIMIT 1'
-      ).bind(line.sku).first();
-      if(!observation || !Number.isSafeInteger(observation.observed_total_cents))
-        throw new CatalogError('shipping_product_unverified','Produto sem custo e ficha logística conferidos.',409);
-      return {sku:line.sku,quantity:line.quantity,
-        supplierSku:observation.supplier_variant_sku,
-        unitCostCents:observation.observed_total_cents};
-    }));
+    const packed=await resolveCombinedShipping(env,zip,quote.lines);
     // Cotação real da API, com todas as variações; fabricante pode embalar
     // de forma diferente. A loja assume a eventual diferença operacional.
     quotes=await (deps.simulateShippingCart||simulateVaviShippingCartProvisional)(env,zip,packed);

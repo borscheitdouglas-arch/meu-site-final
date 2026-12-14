@@ -90,7 +90,7 @@
     const product = catalog.get(id);
     const variant = findVariant(product,variantCode);
     if (!product || !variant?.sku || !Number.isInteger(variant.priceCents) ||
-        !Number.isInteger(amount) || amount < 1) {
+        !Number.isInteger(amount) || amount < 1 || amount > MAX_QTY) {
       notify('Escolha uma variação válida.'); return false;
     }
     const cart = rows();
@@ -144,7 +144,7 @@
     }
     const allReady = ready && cart.every(item => readySkus.has(findVariant(catalog.get(item.id),item.variant)?.sku));
     const combined = cart.length > 1 || cart[0].qty > 1;
-    const combinedAllowed = multiReady && cart.every(item => !/^(?:cor-iesu-|monte-carmelo-)/.test(findVariant(catalog.get(item.id),item.variant)?.sku || ''));
+    const combinedAllowed = multiReady;
     let knownTotal = 0, hasPending = false;
     const wrap = make('div','cart-checkout-layout');
     const list = make('div','cart-items');
@@ -174,7 +174,7 @@
         make('p','cart-variant','Variação: '+variant.label));
       if (product.status === 'preparation') content.append(make('p','cart-state','Em preparação · não disponível para compra automática'));
       if (product.status === 'consultation') content.append(make('p','cart-state',
-        readySkus.has(variant.sku)?'Compra online disponível · 1 unidade por pedido':'Sob consulta · sem cobrança'));
+        readySkus.has(variant.sku)?'Compra online disponível':'Sob consulta · sem cobrança'));
       if (variant.priceCents === null) {
         hasPending = true;content.append(make('p','cart-amount','Preço final a confirmar'));
       } else {
@@ -239,7 +239,7 @@
     const multiple=Boolean(ready && multiReady && !single && !hasPending &&
       cart.every(item=>{
         const sku=findVariant(catalog.get(item.id),item.variant)?.sku;
-        return readySkus.has(sku) && !/^(?:cor-iesu-|monte-carmelo-)/.test(sku||'');
+        return readySkus.has(sku);
       }));
     let multiPayButton=null;
     if (direct) {
@@ -291,10 +291,8 @@
         ? 'O pagamento está temporariamente indisponível. Seus produtos permanecem no carrinho; tente novamente mais tarde.'
         : unavailable.length
           ? 'Alguns produtos deste carrinho ainda não estão liberados para pagamento. Para comprar os demais, remova temporariamente os itens indicados como sob consulta.'
-          : checkoutForMultiple && cart.some(item=>/^(?:cor-iesu-|monte-carmelo-)/.test(findVariant(catalog.get(item.id),item.variant)?.sku||''))
-            ? 'O frete conjunto desta coleção ainda precisa ser validado. Você pode comprar uma unidade separadamente pelos links de cada produto acima.'
           : checkoutForMultiple && !multiReady
-            ? 'O pagamento de várias unidades ou produtos juntos ainda não está habilitado. Ajuste o carrinho para uma unidade por pedido.'
+            ? 'O pagamento de carrinhos combinados está temporariamente indisponível. Tente novamente mais tarde.'
             : 'Não foi possível liberar o pagamento deste carrinho agora. Revise os itens ou tente novamente.';
       const explanation=make('p','cart-payment-note cart-payment-blocked',reason);
       explanation.id='cart-payment-explanation';

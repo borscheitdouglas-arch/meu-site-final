@@ -250,7 +250,7 @@ test('carrinho com camiseta e caneca consulta VAVI uma vez, sem liberar pagament
                     {supplier_variant_sku:'0002193',observed_total_cents:2961};
                 }
                 return {sku,price_cents:sku==='salve-regina-preta-g'?10990:4990,
-                  available:0,product_verified:0,product_enabled:0};
+                  available:1,product_verified:1,product_enabled:1};
               }
             };
           }
@@ -311,3 +311,10 @@ test('carrinho com produto removido, excesso de quantidade ou origem errada não
     assert.equal(response.status,status);
   }
 });
+
+ test('carrinho misto não consulta transportadora para produto desativado',async()=>{
+  const local={...env,DB:{prepare(){return {bind(sku){return {first:async()=>({sku,price_cents:10990,available:0,product_verified:1,product_enabled:1})};}}}}};
+  const response=await worker.fetch(multiRequest({zipCode:'01001000',items:[{sku:'salve-regina-preta-g',quantity:2}]}),local);
+  assert.equal(response.status,409);
+  assert.equal((await response.json()).error,'unavailable_product');
+ });
