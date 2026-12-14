@@ -1,0 +1,46 @@
+{
+  "status": "draft",
+  "id": "camiseta-monte-carmelo",
+  "title": "Camiseta Monte Carmelo — São João da Cruz",
+  "category": "camisetas",
+  "priceCents": 10990,
+  "currency": "BRL",
+  "baseProduct": {
+    "name": "Camiseta Unissex Algodão 30.1 Penteado",
+    "supplierSku": "0000001",
+    "designCode": "D000012"
+  },
+  "sizes": [
+    "P",
+    "M",
+    "G",
+    "GG"
+  ],
+  "colors": {
+    "status": "pending_supplier_confirmation",
+    "confirmedFromScreenshot": [
+      "preto"
+    ],
+    "note": "Validar nomes e códigos das demais cores selecionadas na aba Loja e API."
+  },
+  "artwork": {
+    "front": "Nada · Todo — Monte Carmelo",
+    "back": "Monte de Perfeição",
+    "sourceDimensions": [
+      1448,
+      2048
+    ],
+    "status": "source_received_not_uploaded"
+  },
+  "description": "Inspirada no ensinamento espiritual de São João da Cruz, esta camiseta reúne duas composições complementares: na frente, a cruz sobre o Monte Carmelo e a expressão Nada · Todo; nas costas, uma interpretação artística do Monte de Perfeição, que evoca o caminho de desapego e união com Deus.",
+  "publication": {
+    "enabled": false,
+    "requirements": [
+      "Imagens comerciais e mockups fiéis às estampas",
+      "Mapeamento de variantes e identificadores VAVI",
+      "Validação de frete e preço no backend",
+      "Página de produto, catálogo, carrinho e sitemap",
+      "Testes sem cobrança real"
+    ]
+  }
+}
