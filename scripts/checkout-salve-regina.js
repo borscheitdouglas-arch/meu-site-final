@@ -193,7 +193,7 @@
       form.querySelector('#checkout-summary-variant').textContent=
         picker.label().replace('Camiseta Cor Iesu Sacratissimum — ','');
     }
-    if(!extra){
+    if(!extra && !previewOnly){
       // O endpoint já confere somente as variações com frete homologado.
       // Não permitir selecionar tamanhos cuja compra real falharia depois.
       const permitted=new Set(Array.isArray(readiness?.availableSkus)?
