@@ -39,16 +39,20 @@ jobs:
         run: |
           cp sitemap.xml /tmp/sitemap-original.xml
           python3 tools/generate_sitemap.py
-          diff -u /tmp/sitemap-original.xml sitemap.xml || true
-      - name: Consultar frete real na versão isolada, sem pedidos
+          diff -u /tmp/sitemap-original.xml sitemap.xml
+      - name: Validar as 12 variantes pelo frete unitário assistido vigente
         run: |
-          curl --fail-with-body --silent --show-error --max-time 75 'https://5f92160f-douglas-loja-api.liturgia-gregoriano.workers.dev/monte-carmelo-freight-check-98' -o /tmp/freight.json
+          curl --fail-with-body --silent --show-error --max-time 75 'https://dd70155b-douglas-loja-api.liturgia-gregoriano.workers.dev/mc98-unit-quotes' -o /tmp/freight.json
           python3 - <<'PY'
           import json
+          from pathlib import Path
           d=json.load(open('/tmp/freight.json'))
+          launch=json.loads(Path('content/drafts/monte-carmelo-launch.json').read_text())['launchVariants']
           assert d.get('createsPayment') is False and d.get('createsOrder') is False
+          assert d.get('mode')=='assisted_single_unit_catalog_package'
           print(json.dumps(d,ensure_ascii=False))
-          assert d.get('ok') is True, 'Frete ainda não homologado'
+          assert d.get('ok') is True and {x['sku'] for x in d['results']}=={x['sku'] for x in launch}
+          assert all(x['options']>0 for x in d['results'])
           PY
       - name: Comparar frete com códigos VAVI de três cores e CEP alternativo
         if: always()
@@ -62,6 +66,8 @@ jobs:
           print(json.dumps(d,ensure_ascii=False))
           assert len(d.get('results',[]))==5
           assert all(r.get('options') for r in d['results'][:3]), 'Consulta logística ainda incompleta'
+          # CEP sem cobertura não autoriza cobrança; não é requisito que todos os CEPs tenham entrega.
+          assert d['results'][3].get('error')=='shipping_provider_unavailable' or d['results'][3].get('options')
           PY
       - name: Conferir disponibilidade do checkout existente sem cobrança
         if: always()
