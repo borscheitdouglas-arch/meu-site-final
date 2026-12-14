@@ -46,10 +46,10 @@ for(const [name,sku,opts,code] of [
    assert(!m.events.includes('draft'));assert(!m.events.includes('payment'));
  });
 }
-test('Monte Carmelo recusa quantidade e carrinho misto antes do pagamento',async()=>{
+test('Monte Carmelo respeita a flag global de carrinho misto',async()=>{
  const sku=MONTE_CARMELO_LAUNCH_SKUS[0],m=setup(sku);
  for(const items of [[{sku,quantity:2}],[{sku,quantity:1},{sku:'salve-regina-preta-g',quantity:1}]]){
-  await assert.rejects(()=>createCheckoutLive(m.env,{...payload(sku),items},m.deps),{code:'shipping_package_unverified'});
+  await assert.rejects(()=>createCheckoutLive(m.env,{...payload(sku),items},m.deps),{code:'live_multicart_disabled'});
  }
  assert.deepEqual(m.events,[]);
 });
