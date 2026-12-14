@@ -11,6 +11,50 @@
   const money = cents => new Intl.NumberFormat('pt-BR', {style:'currency',currency:'BRL'}).format(cents / 100);
   const API = 'https://douglas-loja-api.liturgia-gregoriano.workers.dev';
   const info = {
+  "camiseta-monte-carmelo": {
+  "type": "Camiseta · Coleção Monte Carmelo",
+  "material": "100% algodão fio 30.1 penteado",
+  "finish": "Impressão DTF na frente e nas costas",
+  "description": "Camiseta inspirada na espiritualidade de São João da Cruz, com as artes Nada · Todo na frente e Monte de Perfeição nas costas.",
+  "paragraphs": [
+    "A espiritualidade carmelita inspira esta peça: na frente, a cruz sobre o Monte Carmelo e a expressão Nada · Todo; nas costas, uma interpretação artística do Monte de Perfeição, que evoca o desapego, a liberdade interior e a união com Deus.",
+    "Confeccionada em algodão penteado fio 30.1, com modelagem unissex e estampas em DTF na frente e nas costas. Escolha entre preta, off-white e vermelha, nos tamanhos P, M, G e GG.",
+    "Produção sob demanda. O preço é de R$ 109,90 por unidade, mais frete. As fotografias e os detalhes da galeria ilustram a versão preta; as outras cores são apresentadas pelas amostras de cor, sem fotografias específicas."
+  ],
+  "features": [
+    "Algodão fio 30.1 penteado, modelagem unissex.",
+    "Duas estampas fixas em DTF.",
+    "Três cores e quatro tamanhos.",
+    "Venda de uma unidade por pedido."
+  ],
+  "reasons": [
+    "Arte inspirada na tradição espiritual de São João da Cruz.",
+    "Composições complementares na frente e nas costas.",
+    "Conforto do algodão penteado."
+  ],
+  "photos": [
+    "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/00-capa-vitrine.webp",
+    "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/01-masculino-frente.webp",
+    "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/02-masculino-costas.webp",
+    "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/03-feminino-frente.webp",
+    "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/04-feminino-costas.webp",
+    "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/05-detalhe-frente.webp",
+    "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/06-detalhe-costas.webp",
+    "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/07-arte-frontal.webp",
+    "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/08-arte-costas.webp"
+  ],
+  "photoLabels": [
+    "Monte Carmelo — capa, frente e costas",
+    "Modelo masculino — frente",
+    "Modelo masculino — costas",
+    "Modelo feminino — frente",
+    "Modelo feminino — costas",
+    "Detalhe da estampa frontal",
+    "Detalhe da estampa traseira",
+    "Arte frontal original",
+    "Arte original das costas"
+  ]
+},
   "camiseta-cor-iesu-sacratissimum": {
     "type": "Camiseta · Coleção Cor Iesu Sacratissimum",
     "material": "100% algodão fio 30.1 penteado",
@@ -522,7 +566,7 @@
         status.textContent='Esta variação ainda não possui preço e dados de frete confirmados.';
         return;
       }
-      const turn=serial;controller=new AbortController();button.disabled=true;
+      const turn=serial;controller=new AbortController();const activeController=controller;const timer=setTimeout(()=>activeController.abort(),18000);button.disabled=true;
       status.textContent='Consultando as opções disponíveis...';
       try {
         const response=await fetch(API+(units>1?
@@ -532,7 +576,7 @@
           body:JSON.stringify(units>1?
             {zipCode,items:[{sku:variant.sku,quantity:units}]}:
             {zipCode,sku:variant.sku}),
-          signal:AbortSignal.any([controller.signal,AbortSignal.timeout(15000)])
+          signal:activeController.signal
         });
         const data=await response.json().catch(()=>({}));
         if(turn!==serial)return;
@@ -576,6 +620,7 @@
         status.textContent='Frete indisponível neste momento. '+reason+
           ' Você pode consultar na sacola ou entrar em contato.';
       } finally {
+        clearTimeout(timer);
         if(turn===serial){button.disabled=!selectedReady();controller=null;}
       }
     });
@@ -600,6 +645,9 @@
     const isPreparation=product.status==='preparation';
     const isShirt=product.id==='camiseta-salve-regina';
     const isCorIesuShirt=product.id==='camiseta-cor-iesu-sacratissimum';
+    const isMonteCarmelo=product.id==='camiseta-monte-carmelo';
+    const colorShirt=isCorIesuShirt||isMonteCarmelo;
+    const singleUnit=isMonteCarmelo||product.id==='bone-cor-iesu-sacratissimum'||product.id==='ecobag-cor-iesu-sacratissimum';
     const isCorIesuBone=product.id==='bone-cor-iesu-sacratissimum';
     const isCorIesuAccessory=product.id==='bone-cor-iesu-sacratissimum'||product.id==='ecobag-cor-iesu-sacratissimum';
     // A primeira foto é a capa; as 11 opções de cor começam no índice 1.
@@ -615,8 +663,13 @@
       {slug:'cinza-escuro',name:'Cinza-escuro',hex:'#55575a'},
       {slug:'areia',name:'Areia',hex:'#cbb79a'},
       {slug:'bordo',name:'Bordô',hex:'#702b41'}
+    ]:isMonteCarmelo?[
+      {slug:'preto',name:'Preta',hex:'#202024'},
+      {slug:'off-white',name:'Off-white',hex:'#ebe5d5'},
+      {slug:'vermelho',name:'Vermelha',hex:'#ad202b'}
     ]:[];
-    let chosenColor='marrom',showSelectedPhoto=null,syncColorFromGallery=()=>{},refreshColorChoices=()=>{};
+    const defaultColor=isMonteCarmelo?'preto':'marrom';
+    let chosenColor=defaultColor,showSelectedPhoto=null,syncColorFromGallery=()=>{},refreshColorChoices=()=>{};
     const isEcobag=product.category==='ecobags';
     const statusText=isBook?'Disponível em outras lojas':isPreparation?'Em preparação · não disponível para compra':'Produção sob demanda';
     const productStatus=el('span','shop-single-status',statusText);
@@ -651,10 +704,11 @@
       const approvedSkus=new Set();
       // Cor Iesu tem 44 SKUs, mas somente 4 tamanhos visíveis.
       // Duplicar o tamanho para cada cor alongava a tela e escondia o botão.
-      const sizeVariants=isCorIesuShirt?
-        ['P','M','G','GG'].map(size=>variants.find(v=>v.code===size)).filter(Boolean):variants;
-      const selectedVariant=()=>isCorIesuShirt?
-        variants.find(v=>v.sku==='cor-iesu-'+chosenColor+'-'+select.value.toLowerCase()):
+      const sizeVariants=isMonteCarmelo?
+        ['P','M','G','GG'].filter(size=>variants.some(v=>v.sku?.endsWith('-'+size.toLowerCase()))).map(size=>({code:size,label:size})):
+        isCorIesuShirt?['P','M','G','GG'].map(size=>variants.find(v=>v.code===size)).filter(Boolean):variants;
+      const selectedVariant=()=>colorShirt?
+        variants.find(v=>v.sku===(isMonteCarmelo?'monte-carmelo-':'cor-iesu-')+chosenColor+'-'+select.value.toLowerCase()):
         variants.find(v=>v.code===select.value);
       variant=(isEcobag&&variants.find(v=>v.code===preferredSize))||
         (isEcobag&&variants.find(v=>v.code==='M'))||variants.find(v=>v.code==='G')||variants[0];
@@ -679,7 +733,7 @@
         (isCorIesuBone?' shop-single-visually-hidden':''));
       const hasSizeOptions=sizeVariants.length>1;
       if(hasSizeOptions&&!isCorIesuBone)variationGroup.append(el('legend','shop-single-field-label',
-        product.category==='bones'?'Cor':(isShirt||isCorIesuShirt||isEcobag)?'Tamanho':'Modelo'));
+        product.category==='bones'?'Cor':(isShirt||colorShirt||isEcobag)?'Tamanho':'Modelo'));
       const hiddenLabel=el('label','shop-single-visually-hidden','Escolha a variação');
       select=el('select','shop-single-native-select');
       select.required=true;select.setAttribute('aria-label','Escolha a variação');
@@ -688,14 +742,14 @@
       sizeVariants.forEach(v=>{
         const option=el('option','',v.label+(Number.isInteger(v.priceCents)?' — '+money(v.priceCents):''));
         option.value=v.code;select.append(option);
-        const chip=el('button','shop-single-variant-chip',(isShirt||isCorIesuShirt||isEcobag)?v.code:v.label);
+        const chip=el('button','shop-single-variant-chip',(isShirt||colorShirt||isEcobag)?v.code:v.label);
         chip.type='button';chip.setAttribute('aria-pressed','false');
         chip.addEventListener('click',()=>{
           select.value=v.code;select.dispatchEvent(new Event('change',{bubbles:true}));
         });
         chips.append(chip);chipButtons.set(v.code,chip);
       });
-      select.value=variant?.code||'';
+      select.value=isMonteCarmelo?(sizeVariants.find(v=>v.code===preferredSize)?.code||'P'):(variant?.code||'');
       hiddenLabel.append(select);variationGroup.append(hiddenLabel);
       if(hasSizeOptions&&!isCorIesuBone)variationGroup.append(chips);
       const updateChips=()=>{
@@ -708,10 +762,10 @@
       select.addEventListener('change',updateChips);updateChips();
 
       let colorGroup=null;
-      if(isCorIesuShirt){
+      if(colorShirt){
         colorGroup=el('fieldset','shop-single-color-group');
         const legend=el('legend','shop-single-field-label');
-        const chosenName=el('strong','shop-single-color-selected-name','Marrom');
+        const chosenName=el('strong','shop-single-color-selected-name',isMonteCarmelo?'Preta':'Marrom');
         legend.append('Cor da camiseta · ',chosenName);
         const choices=el('div','shop-single-color-choices');
         const buttons=new Map();
@@ -726,14 +780,14 @@
             button.classList.toggle('is-selected',active);
             button.setAttribute('aria-pressed',String(active));
           });
-          if(!fromGallery)showSelectedPhoto?.(corIesuColors.indexOf(chosen)+1);
+          if(!fromGallery&&!isMonteCarmelo)showSelectedPhoto?.(corIesuColors.indexOf(chosen)+1);
           // Revalida preço, frete, carrinho e checkout após mudar de cor.
           if(changed)select.dispatchEvent(new Event('change',{bubbles:true}));
         };
         for(const color of corIesuColors){
           const option=el('button','shop-single-color-choice');
           option.type='button';
-          option.setAttribute('aria-pressed',color.slug==='marrom'?'true':'false');
+          option.setAttribute('aria-pressed',color.slug===defaultColor?'true':'false');
           option.setAttribute('aria-label','Selecionar cor '+color.name);
           option.title='Selecionar '+color.name;
           const swatch=el('span','shop-single-color-swatch');
@@ -744,9 +798,11 @@
           choices.append(option);buttons.set(color.slug,option);
         }
         colorGroup.append(legend,choices);
-        chooseColor('marrom',true);
+        chooseColor(defaultColor,true);
+        if(isMonteCarmelo)colorGroup.append(el('p','shop-single-limit-note','As fotos ilustram a versão preta. A cor escolhida será registrada no pedido.'));
         refreshColorChoices=()=>chooseColor(chosenColor,true);
         syncColorFromGallery=index=>{
+          if(isMonteCarmelo)return;
           if(index===0){chooseColor('marrom',true);return;}
           const color=corIesuColors[index-1];
           if(color)chooseColor(color.slug,true);
@@ -834,7 +890,7 @@
       const minus=el('button','shop-single-stepper-button','−');
       minus.type='button';minus.setAttribute('aria-label','Diminuir quantidade');
       const quantity=el('input','shop-single-quantity-input');
-      quantity.type='number';quantity.min='1';quantity.max=isCorIesuAccessory?'1':'10';
+      quantity.type='number';quantity.min='1';quantity.max=singleUnit?'1':'10';
       quantity.step='1';quantity.value='1';quantity.required=true;
       quantity.setAttribute('aria-label','Quantidade de unidades');
       const plus=el('button','shop-single-stepper-button','+');
@@ -842,20 +898,20 @@
       const changeQty=()=>{
         let value=Number(quantity.value);
         if(!Number.isInteger(value))value=1;
-        value=Math.min(isCorIesuAccessory?1:10,Math.max(1,value));
+        value=Math.min(singleUnit?1:10,Math.max(1,value));
         quantity.value=String(value);
-        minus.disabled=value===1;plus.disabled=isCorIesuAccessory||value===10;
+        minus.disabled=value===1;plus.disabled=singleUnit||value===10;
         quantity.dispatchEvent(new Event('change',{bubbles:true}));
       };
       minus.addEventListener('click',()=>{quantity.value=String(Number(quantity.value)-1);changeQty();});
       plus.addEventListener('click',()=>{quantity.value=String(Number(quantity.value)+1);changeQty();});
       quantity.addEventListener('blur',changeQty);
-      minus.disabled=true;plus.disabled=isCorIesuAccessory;
+      minus.disabled=true;plus.disabled=singleUnit;
       stepper.append(minus,quantity,plus);
-      const unitLabel=(isShirt||isCorIesuShirt)?'camiseta':isEcobag?'ecobag':product.category==='bones'?'boné':'caneca';
+      const unitLabel=(isShirt||colorShirt)?'camiseta':isEcobag?'ecobag':product.category==='bones'?'boné':'caneca';
       const subtotalHint=el('span','shop-single-quantity-subtotal');
       quantityGroup.append(stepper,subtotalHint);
-      if(isCorIesuAccessory)quantityGroup.append(el('small','shop-single-limit-note',
+      if(singleUnit)quantityGroup.append(el('small','shop-single-limit-note',
         'Uma unidade por pedido. Para comprar mais peças, finalize pedidos separados.'));
       const actions=el('div','shop-single-actions');
       const add=el('button','','Adicionar ao carrinho');add.type='submit';
@@ -871,7 +927,7 @@
         // A validação definitiva de SKU, preço e frete ocorre no checkout/API.
         // Se a consulta inicial falhar, não substituir Compra por e-mail.
         const units=Number(quantity.value);
-        const validUnits=Number.isInteger(units)&&units>=1&&units<=(isCorIesuAccessory?1:10);
+        const validUnits=Number.isInteger(units)&&units>=1&&units<=(singleUnit?1:10);
         subtotalHint.textContent=validUnits&&configured?
           units+' '+unitLabel+(units===1?'':'s')+' · '+money(selected.priceCents*units):
           configured?'Informe de 1 a 10 unidades':'Preço a confirmar';
@@ -923,7 +979,7 @@
       renderPrice();
       const putInCart=goCart=>{
         const amount=Number(quantity.value);
-        if(!Number.isInteger(amount)||amount<1||amount>(isCorIesuAccessory?1:10)){
+        if(!Number.isInteger(amount)||amount<1||amount>(singleUnit?1:10)){
           feedback.textContent='Escolha uma quantidade entre 1 e 10.';return;
         }
         // O carrinho conserva o SKU exato da cor escolhida.
@@ -944,7 +1000,7 @@
         const selected=selectedVariant();
         const units=Number(quantity.value);
         if(!selected?.sku||!Number.isInteger(selected.priceCents)||
-           !Number.isInteger(units)||units<1||units>(isCorIesuAccessory?1:10)){
+           !Number.isInteger(units)||units<1||units>(singleUnit?1:10)){
           feedback.textContent='Selecione uma variação e quantidade entre 1 e 10.';
           return;
         }
@@ -1016,11 +1072,14 @@
     infoBox.append(specs(isBook?{
       'Categoria':product.category,'Formato':product.format,'Autor':product.author,'Venda':'Plataformas indicadas'
     }:{
-      'Coleção':isCorIesuProduct?'Cor Iesu Sacratissimum':'Salve Regina','Categoria':detail.type||product.category,
+      'Coleção':isMonteCarmelo?'Monte Carmelo':isCorIesuProduct?'Cor Iesu Sacratissimum':'Salve Regina','Categoria':detail.type||product.category,
       'Material':detail.material||'A confirmar','Acabamento':detail.finish||'A confirmar',
       'Situação':isPreparation?'Em preparação':isShirt?'Compra online disponível':'Sob consulta'
     }));
-    if(isCorIesuShirt){
+    if(isMonteCarmelo){
+      infoBox.replaceChildren(el('h2','','Informações do produto'),specs({'Coleção':'Monte Carmelo','Material':detail.material,'Modelagem':'Unissex','Cores':'Preta, off-white e vermelha','Tamanhos':'P, M, G e GG','Estampas':'Nada · Todo na frente e Monte de Perfeição nas costas','Impressão':'DTF · frente e costas','Produção':'Sob demanda','Venda':'Uma unidade por pedido'}));
+      details.append(infoBox,desc);
+    }else if(isCorIesuShirt){
       infoBox.replaceChildren(el('h2','','Informações do produto'),specs({
         'Coleção':'Cor Iesu Sacratissimum',
         'Material':'100% algodão fio 30.1 penteado',
@@ -1070,7 +1129,6 @@
       window.history.replaceState(null,'',url.pathname+url.search+url.hash);
     }
     if(!product){showError('Produto não encontrado ou temporariamente indisponível.');return;}
-    if(product.id==='camiseta-monte-carmelo'){location.replace('/pages/produto-camiseta-monte-carmelo.html');return;}
     // Links antigos com ?id= continuam utilizáveis, mas apontam ao endereço canônico do produto.
     if(!document.body.dataset.shopProductId && seoProductIds.has(product.id) &&
        !document.querySelector('link[rel="canonical"]')){
