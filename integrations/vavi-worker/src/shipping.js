@@ -2,6 +2,7 @@ import {CatalogError} from './catalog.js';
 import {COR_IESU_ASSISTED_SKUS} from './cor-iesu-assist.js';
 import {ACCESSORY_SKUS} from './cor-iesu-accessories.js';
 
+import {MONTE_CARMELO_SKUS} from './monte-carmelo-assist.js';
 const VAVI_BASE = 'https://api.printbee.com.br';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const NUMBER = n => typeof n === 'number' && Number.isFinite(n) && n > 0;
@@ -93,7 +94,7 @@ function safeQuote(option) {
 const PROVISIONAL_SINGLE_PACKAGE=Object.freeze({
   // Camiseta Cor Iesu: ficha de camiseta 30.1 penteada (0,25 kg; 300×250×10 mm).
   // Prévia sem UUID: a loja assume diferenças do pacote na operação assistida.
-  ...Object.fromEntries(COR_IESU_ASSISTED_SKUS.map(sku=>
+  ...Object.fromEntries([...COR_IESU_ASSISTED_SKUS,...MONTE_CARMELO_SKUS].map(sku=>
     [sku,{weight:0.25,height:10,width:250,length:300}])),
 
   // Medidas publicadas do produto-base VAVI, não garantia da embalagem final.
