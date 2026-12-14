@@ -137,7 +137,7 @@ async function init(){
       if(!x||typeof x.id!=='string'||typeof x.variant!=='string'||
           !Number.isInteger(x.qty)||x.qty<1||x.qty>10)
         return fail('Os itens do carrinho precisam ser revistos.');
-      const p=catalog.get(x.id);const v=p?.variants?.find(v=>v.code===x.variant);
+      const p=catalog.get(x.id);const v=(p?.variants?.find(v=>v.sku===x.variant)||p?.variants?.find(v=>v.code===x.variant));
       if(!v||!Number.isSafeInteger(v.priceCents)||v.priceCents<=0 ||
         !ready.availableSkus?.includes(v.sku))
         return fail('Este carrinho contém um produto que ainda não está liberado para pagamento.');
