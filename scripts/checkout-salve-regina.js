@@ -402,7 +402,7 @@
           method:'POST',headers:{'Content-Type':'application/json'},
           body:JSON.stringify({
             zipCode:quotedZip,shippingOptionId:selected().id,
-            items:[{sku:sku(),quantity:1}],buyer
+            items:[{sku:sku(),quantity:1}],buyer,...(/^monte-carmelo-/.test(sku())?{expectedUnitPriceCents:price()}:{})
           })
         });
         const u=new URL(data.checkoutUrl);

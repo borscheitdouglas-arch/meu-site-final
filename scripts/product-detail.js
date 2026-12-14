@@ -21,7 +21,7 @@
   "paragraphs": [
     "A espiritualidade carmelita inspira esta peça: na frente, a cruz sobre o Monte Carmelo e a expressão Nada · Todo; nas costas, uma interpretação artística do Monte de Perfeição, que evoca o desapego, a liberdade interior e a união com Deus.",
     "Confeccionada em algodão penteado fio 30.1, com modelagem unissex e estampas em DTF na frente e nas costas. Explore dez cores na galeria; as opções de compra e os tamanhos P, M, G e GG dependem da disponibilidade cadastrada.",
-    "Produção sob demanda. Consulte o preço vigente acima, mais frete. A galeria apresenta mockups ilustrativos das dez cores; as imagens com modelos e os detalhes de estampa ilustram a versão preta. As cores e os detalhes podem variar em relação à peça produzida."
+    "Produção sob demanda. Consulte o preço vigente acima, mais frete. A galeria apresenta mockups ilustrativos das dez cores; os detalhes de estampa ilustram a versão preta. As cores e os detalhes podem variar em relação à peça produzida."
   ],
   "features": [
     "Algodão fio 30.1 penteado, modelagem unissex.",
@@ -46,10 +46,6 @@
     "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/cor-caramelo.svg",
     "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/cor-marrom.webp",
     "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/cor-vinho.webp",
-    "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/01-masculino-frente.webp",
-    "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/02-masculino-costas.webp",
-    "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/03-feminino-frente.webp",
-    "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/04-feminino-costas.webp",
     "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/05-detalhe-frente.webp",
     "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/06-detalhe-costas.webp",
     "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/07-arte-frontal.webp",
@@ -67,10 +63,6 @@
     "Saara — amostra de cor; mockup em atualização",
     "Camiseta marrom — mockup ilustrativo, frente e costas",
     "Camiseta vinho — mockup ilustrativo, frente e costas",
-    "Modelo masculino — frente",
-    "Modelo masculino — costas",
-    "Modelo feminino — frente",
-    "Modelo feminino — costas",
     "Detalhe da estampa frontal",
     "Detalhe da estampa traseira",
     "Arte frontal original",
@@ -829,7 +821,7 @@
         }
         colorGroup.append(legend,choices);
         chooseColor(defaultColor,true);
-        if(isMonteCarmelo)colorGroup.append(el('p','shop-single-limit-note','Mockups ilustrativos da cor selecionada. As imagens com modelos ilustram a versão preta. A disponibilidade de compra de cada cor e tamanho depende da confirmação do sistema de pedidos.'));
+        if(isMonteCarmelo)colorGroup.append(el('p','shop-single-limit-note','Mockups ilustrativos da cor selecionada. A disponibilidade de compra de cada cor e tamanho depende da confirmação do sistema de pedidos.'));
         refreshColorChoices=()=>chooseColor(chosenColor,true);
         syncColorFromGallery=index=>{
           if(isMonteCarmelo){

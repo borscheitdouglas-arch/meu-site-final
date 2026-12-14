@@ -51,7 +51,7 @@ def main():
             url=base+'/pages/produto-camiseta-monte-carmelo.html'
             page.goto(url,wait_until='networkidle')
             expect(page.locator('.shop-single-color-choice')).to_have_count(10)
-            expect(page.locator('.shop-single-thumb')).to_have_count(19)
+            expect(page.locator('.shop-single-thumb')).to_have_count(15)
             expect(page.locator('.shop-single-variant-chip')).to_have_count(4)
             expect(page.locator('.shop-single-quantity-input')).to_have_attribute('max','1')
             expect(page.get_by_role('button',name='Comprar agora',exact=True)).to_be_enabled()
