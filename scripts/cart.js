@@ -174,7 +174,7 @@
         make('p','cart-variant','Variação: '+variant.label));
       if (product.status === 'preparation') content.append(make('p','cart-state','Em preparação · não disponível para compra automática'));
       if (product.status === 'consultation') content.append(make('p','cart-state',
-        readySkus.has(variant.sku)?'Compra online disponível · 1 unidade por pedido':'Sob consulta · sem cobrança'));
+        readySkus.has(variant.sku)?'Compra online disponível':'Sob consulta · sem cobrança'));
       if (variant.priceCents === null) {
         hasPending = true;content.append(make('p','cart-amount','Preço final a confirmar'));
       } else {
