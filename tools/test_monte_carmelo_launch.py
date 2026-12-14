@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright, expect
 
 ROOT=Path(__file__).resolve().parents[1]
 draft=json.loads((ROOT/'content/drafts/monte-carmelo-launch.json').read_text())
-entry={**draft['catalogEntry'],'variants':draft['launchVariants']}
+entry=next(p for p in json.loads((ROOT/'content/shop-cart-catalog.json').read_text())['products'] if p['id']=='camiseta-monte-carmelo')
 catalog=json.loads((ROOT/'content/shop-cart-catalog.json').read_text())
 catalog['products']=[p for p in catalog['products'] if p['id']!=entry['id']]+[entry]
 allowed=[v['sku'] for v in entry['variants']]
@@ -45,6 +45,7 @@ def main():
             ctx=browser.new_context(viewport={'width':1280,'height':900})
             ctx.route('**/*',route_request)
             page=ctx.new_page()
+            page.clock.install(time=__import__('datetime').datetime.fromisoformat('2026-12-14T13:00:00-03:00'))
             errors=[]
             page.on('pageerror',lambda e:errors.append(str(e)))
             url=base+'/pages/produto-camiseta-monte-carmelo.html'
@@ -73,12 +74,14 @@ def main():
                     page.locator('.shop-single-variant-chips').get_by_role('button',name=size,exact=True).click()
                     expect(page.get_by_role('button',name='Adicionar ao carrinho',exact=True)).to_be_enabled()
                     expect(page.get_by_role('button',name='Comprar agora',exact=True)).to_be_enabled()
-            for slug,label in [('azul-marinho','Azul-marinho'),('verde-musgo','Verde-musgo'),('cinza-mescla','Cinza mescla'),('cinza-chumbo','Cinza-chumbo'),('caramelo','Caramelo'),('marrom','Marrom'),('vinho','Vinho')]:
+            for slug,label in [('azul-marinho','Azul-marinho'),('verde-musgo','Verde-musgo'),('cinza-mescla','Cinza mescla'),('cinza-chumbo','Cinza-chumbo'),('caramelo','Saara'),('marrom','Marrom'),('vinho','Vinho')]:
                 page.get_by_role('button',name='Selecionar cor '+label,exact=True).click()
-                expect(page.locator('.shop-single-image-clip > img')).to_have_attribute('src',f'/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/cor-{slug}.webp')
+                expect(page.locator('.shop-single-image-clip > img')).to_have_attribute('src',f'/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/cor-{slug}.'+('svg' if slug=='caramelo' else 'webp'))
                 page.wait_for_function("document.querySelector('.shop-single-image-clip > img').naturalWidth > 0")
-                expect(page.get_by_role('button',name='Adicionar ao carrinho',exact=True)).to_be_disabled()
-                expect(page.get_by_role('button',name='Cor indisponível',exact=True)).to_be_disabled()
+                for size in ('P','M','G','GG'):
+                    page.locator('.shop-single-variant-chips').get_by_role('button',name=size,exact=True).click()
+                    expect(page.get_by_role('button',name='Adicionar ao carrinho',exact=True)).to_be_enabled()
+                    expect(page.get_by_role('button',name='Comprar agora',exact=True)).to_be_enabled()
                 expect(page.locator('.shop-single-color-selected-name')).to_have_text(label)
             page.locator('.shop-single-thumb').nth(2).click()
             expect(page.locator('.shop-single-color-selected-name')).to_have_text('Off-white')
@@ -105,8 +108,8 @@ def main():
             page.locator('a.cart-action-primary').click()
             expect(page.locator('#checkout-product-name')).to_contain_text('Monte Carmelo')
             expect(page.locator('#checkout-product-name')).to_contain_text('Vermelha · GG')
-            expect(page.locator('#product-amount')).to_contain_text('109,90')
-            expect(page.locator('#checkout-total')).to_contain_text('120,57')
+            expect(page.locator('#product-amount')).to_contain_text('89,00')
+            expect(page.locator('#checkout-total')).to_contain_text('99,67')
             state['fail']=True
             page.locator('input[name="zipCode"]').fill('70040010')
             page.locator('#ship-quote').click()
@@ -119,7 +122,7 @@ def main():
             expect(page.locator('#checkout-container')).to_be_hidden()
             assert not errors,errors
             browser.close()
-            print('PASS: 12 escolhas, galeria, carrinho, frete simulado, total e falha segura')
+            print('PASS: 40 escolhas, galeria, carrinho, frete simulado, total e falha segura')
     finally:
         server.shutdown()
 
