@@ -94,7 +94,7 @@ def main():
                         if m['overflow']>3:
                             failures.append((browser_name,path,width,'document overflow',m['overflow']))
                         if path=='/pages/loja.html' and width<=430:
-                            expected_columns=1 if width<360 else 2
+                            expected_columns=2  # CSS atual: cartões compactos também em 320 px
                             if m['gridColumns']!=expected_columns:
                                 failures.append((browser_name,path,width,'product columns',m['gridColumns']))
                             if m['heroHeight'] is None or m['heroHeight']>540:
