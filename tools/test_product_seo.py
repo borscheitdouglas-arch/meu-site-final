@@ -32,7 +32,7 @@ class SEOProductPagesTests(unittest.TestCase):
                 self.assertIn('data-shop-product-id="' + product_id + '"', html)
                 self.assertIn('<link rel="canonical" href="' + url + '">', html)
                 self.assertIn('name="robots" content="index,follow"', html)
-                self.assertIn('<script src="/scripts/'+('monte-carmelo-product.js' if product_id=='camiseta-monte-carmelo' else 'product-detail.js'), html)
+                self.assertIn('<script src="/scripts/product-detail.js', html)
                 self.assertIn('<loc>' + url + '</loc>', sitemap)
                 self.assertIn('href="/pages/' + path.name + '"', shop)
                 match = re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
