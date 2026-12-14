@@ -168,6 +168,63 @@ function assertAccessorySingleItem(items) {
     );
 }
 
+// src/monte-carmelo-assist.js
+var MONTE_CARMELO_VARIANTS = Object.freeze({
+  "monte-carmelo-preto-p": 10990,
+  "monte-carmelo-preto-m": 10990,
+  "monte-carmelo-preto-g": 10990,
+  "monte-carmelo-preto-gg": 10990,
+  "monte-carmelo-off-white-p": 10990,
+  "monte-carmelo-off-white-m": 10990,
+  "monte-carmelo-off-white-g": 10990,
+  "monte-carmelo-off-white-gg": 10990,
+  "monte-carmelo-vermelho-p": 10990,
+  "monte-carmelo-vermelho-m": 10990,
+  "monte-carmelo-vermelho-g": 10990,
+  "monte-carmelo-vermelho-gg": 10990,
+  "monte-carmelo-azul-marinho-p": 10990,
+  "monte-carmelo-azul-marinho-m": 10990,
+  "monte-carmelo-azul-marinho-g": 10990,
+  "monte-carmelo-azul-marinho-gg": 10990,
+  "monte-carmelo-verde-musgo-p": 10990,
+  "monte-carmelo-verde-musgo-m": 10990,
+  "monte-carmelo-verde-musgo-g": 10990,
+  "monte-carmelo-verde-musgo-gg": 10990,
+  "monte-carmelo-cinza-mescla-p": 10990,
+  "monte-carmelo-cinza-mescla-m": 10990,
+  "monte-carmelo-cinza-mescla-g": 10990,
+  "monte-carmelo-cinza-mescla-gg": 10990,
+  "monte-carmelo-cinza-chumbo-p": 10990,
+  "monte-carmelo-cinza-chumbo-m": 10990,
+  "monte-carmelo-cinza-chumbo-g": 10990,
+  "monte-carmelo-cinza-chumbo-gg": 10990,
+  "monte-carmelo-caramelo-p": 10990,
+  "monte-carmelo-caramelo-m": 10990,
+  "monte-carmelo-caramelo-g": 10990,
+  "monte-carmelo-caramelo-gg": 10990,
+  "monte-carmelo-marrom-p": 10990,
+  "monte-carmelo-marrom-m": 10990,
+  "monte-carmelo-marrom-g": 10990,
+  "monte-carmelo-marrom-gg": 10990,
+  "monte-carmelo-vinho-p": 10990,
+  "monte-carmelo-vinho-m": 10990,
+  "monte-carmelo-vinho-g": 10990,
+  "monte-carmelo-vinho-gg": 10990
+});
+var MONTE_CARMELO_SKUS = Object.freeze(Object.keys(MONTE_CARMELO_VARIANTS));
+var MONTE_CARMELO_LAUNCH_SKUS = Object.freeze(MONTE_CARMELO_SKUS.filter((s) => /^monte-carmelo-(?:preto|off-white|vermelho)-(?:p|m|g|gg)$/.test(s)));
+var isMonteCarmeloSku = (sku) => typeof sku === "string" && Object.hasOwn(MONTE_CARMELO_VARIANTS, sku);
+var approvedMonteCarmeloVariant = (sku, price) => MONTE_CARMELO_LAUNCH_SKUS.includes(sku) && MONTE_CARMELO_VARIANTS[sku] === price;
+async function loadMonteCarmeloCost(db, sku) {
+  if (!MONTE_CARMELO_LAUNCH_SKUS.includes(sku) || !db?.prepare) return null;
+  const row = await db.prepare(`SELECT d.supplier_design_code,d.method,d.configured_areas,d.confirmed_unit_cost_cents,v.supplier_variant_sku,v.observed_total_cents,v.freight_config_verified FROM supplier_design_observations d JOIN supplier_variant_cost_observations v ON v.supplier_design_code=d.supplier_design_code WHERE d.product_id=? AND v.internal_sku=? LIMIT 1`).bind("camiseta-monte-carmelo", sku).first();
+  if (row?.supplier_design_code !== "D000012" || row?.method !== "DTF" || row?.configured_areas !== 2 || row?.freight_config_verified !== 1 || !/^\d{7}$/.test(row?.supplier_variant_sku || "") || !Number.isSafeInteger(row?.observed_total_cents) || row.observed_total_cents !== row.confirmed_unit_cost_cents || !Number.isSafeInteger(row?.confirmed_unit_cost_cents) || row.confirmed_unit_cost_cents <= 0 || row.confirmed_unit_cost_cents >= 10990) return null;
+  return row.confirmed_unit_cost_cents;
+}
+function assertMonteCarmeloSingleItem(items) {
+  if (items.some((x) => isMonteCarmeloSku(x.sku)) && (items.length !== 1 || items[0].quantity !== 1)) throw new CatalogError("shipping_package_unverified", "Monte Carmelo: somente uma unidade por pedido at\xE9 homologar embalagem conjunta.", 409);
+}
+
 // src/shipping.js
 var VAVI_BASE = "https://api.printbee.com.br";
 var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -266,7 +323,7 @@ function safeQuote(option) {
 var PROVISIONAL_SINGLE_PACKAGE = Object.freeze({
   // Camiseta Cor Iesu: ficha de camiseta 30.1 penteada (0,25 kg; 300×250×10 mm).
   // Prévia sem UUID: a loja assume diferenças do pacote na operação assistida.
-  ...Object.fromEntries(COR_IESU_ASSISTED_SKUS.map((sku) => [sku, { weight: 0.25, height: 10, width: 250, length: 300 }])),
+  ...Object.fromEntries([...COR_IESU_ASSISTED_SKUS, ...MONTE_CARMELO_SKUS].map((sku) => [sku, { weight: 0.25, height: 10, width: 250, length: 300 }])),
   // Medidas publicadas do produto-base VAVI, não garantia da embalagem final.
   "cor-iesu-bone-preto": { weight: 0.4, height: 40, width: 250, length: 300 },
   "cor-iesu-bone-azul-escuro": { weight: 0.4, height: 40, width: 250, length: 300 },
@@ -1430,9 +1487,10 @@ async function createCheckoutLive(env, body, deps = {}) {
     throw new CatalogError("live_checkout_disabled", "Compra online ainda indispon\xEDvel.", 503);
   const buyer = validateBuyerDetails(body?.buyer);
   const items = normalizeCart(body);
-  if (items.some((line) => !DIRECT_CHECKOUT_SKUS.includes(line.sku) && !COR_IESU_ASSISTED_SKUS.includes(line.sku) && !ACCESSORY_SKUS.includes(line.sku)))
+  if (items.some((line) => !DIRECT_CHECKOUT_SKUS.includes(line.sku) && !COR_IESU_ASSISTED_SKUS.includes(line.sku) && !ACCESSORY_SKUS.includes(line.sku) && !MONTE_CARMELO_SKUS.includes(line.sku)))
     throw new CatalogError("live_product_unavailable", "Produto n\xE3o aprovado para venda.", 409);
   assertCorIesuSingleItem(items);
+  assertMonteCarmeloSingleItem(items);
   assertAccessorySingleItem(items);
   const multiple = items.length !== 1 || items[0].quantity !== 1;
   if (multiple && env.LIVE_MULTICART_CHECKOUT_ENABLED !== "true")
@@ -1447,9 +1505,11 @@ async function createCheckoutLive(env, body, deps = {}) {
     WHERE v.sku=? LIMIT 1`
   ).bind(sku).first());
   const quote = await quoteCart(items, load);
-  if (!quote.lines.every((line) => approvedDirectVariant(line.sku, line.unitPriceCents) || approvedCorIesuAssistedVariant(line.sku, line.unitPriceCents) || approvedAccessoryVariant(line.sku, line.unitPriceCents)) || quote.subtotalCents !== quote.lines.reduce((sum, line) => sum + line.totalCents, 0))
+  if (!quote.lines.every((line) => approvedDirectVariant(line.sku, line.unitPriceCents) || approvedCorIesuAssistedVariant(line.sku, line.unitPriceCents) || approvedAccessoryVariant(line.sku, line.unitPriceCents) || approvedMonteCarmeloVariant(line.sku, line.unitPriceCents)) || quote.subtotalCents !== quote.lines.reduce((sum, line) => sum + line.totalCents, 0))
     throw new CatalogError("live_price_unapproved", "Pre\xE7o dos produtos precisa ser revisado.", 503);
   for (const line of quote.lines) {
+    if (isMonteCarmeloSku(line.sku) && !await loadMonteCarmeloCost(env.DB, line.sku))
+      throw new CatalogError("shipping_product_unverified", "Monte Carmelo aguardando homologa\xE7\xE3o.", 409);
     if (isAccessorySku(line.sku) && !await loadApprovedAccessoryCost(env.DB, line.sku))
       throw new CatalogError("shipping_product_unverified", "Acess\xF3rio aguardando homologa\xE7\xE3o do fornecedor.", 409);
   }
@@ -1481,7 +1541,9 @@ async function createCheckoutLive(env, body, deps = {}) {
       const sku = quote.lines[0].sku;
       if (!(error instanceof CatalogError) || error.code !== "shipping_product_unverified" || !canQuotePublishedPackage(sku)) throw error;
       let unitCostCents;
-      if (isCorIesuAssistedSku(sku)) {
+      if (isMonteCarmeloSku(sku)) {
+        unitCostCents = await loadMonteCarmeloCost(env.DB, sku);
+      } else if (isCorIesuAssistedSku(sku)) {
         unitCostCents = await loadCorIesuAssistedCost(env.DB, sku);
       } else if (isAccessorySku(sku)) {
         unitCostCents = await loadApprovedAccessoryCost(env.DB, sku);
@@ -1809,7 +1871,7 @@ async function dispatchVaviDraft(env, orderId, sendDraft = createVaviDraft, auth
     if (!delivery) throw new CatalogError("delivery_not_found", "Dados protegidos indispon\xEDveis.", 503);
     const buyer = await decryptDelivery(orderId, delivery, env.DELIVERY_ENCRYPTION_KEY_B64);
     const items = (itemsResult.results || []).map((x) => ({
-      name: isCorIesuAssistedSku(x.sku) ? (x.label + " | VAVI design D000007, DTF 2 \xE1reas (medalh\xE3o frente; gravura costas)").slice(0, 180) : isAccessorySku(x.sku) ? (x.label + " | VAVI design " + accessoryDesign(x.sku) + ", DTF 1 \xE1rea (frente); conferir a variante f\xEDsica antes de produzir").slice(0, 180) : x.label,
+      name: isMonteCarmeloSku(x.sku) ? (x.label + " | VAVI design D000012, DTF 2 \xE1reas (Nada \xB7 Todo frente; Monte de Perfei\xE7\xE3o costas); conferir cor e tamanho").slice(0, 180) : isCorIesuAssistedSku(x.sku) ? (x.label + " | VAVI design D000007, DTF 2 \xE1reas (medalh\xE3o frente; gravura costas)").slice(0, 180) : isAccessorySku(x.sku) ? (x.label + " | VAVI design " + accessoryDesign(x.sku) + ", DTF 1 \xE1rea (frente); conferir a variante f\xEDsica antes de produzir").slice(0, 180) : x.label,
       sku: x.sku,
       quantity: x.quantity,
       unitPriceCents: x.unit_price_cents
@@ -2449,8 +2511,8 @@ async function getPrivateLaunchReadiness(env, loadProduct, loadTables) {
 }
 
 // src/index.js
-var ALL_DIRECT_SKUS = [...DIRECT_CHECKOUT_SKUS, ...COR_IESU_ASSISTED_SKUS, ...ACCESSORY_SKUS];
-var approvedSaleVariant = (sku, price) => approvedDirectVariant(sku, price) || approvedCorIesuAssistedVariant(sku, price) || approvedAccessoryVariant(sku, price);
+var ALL_DIRECT_SKUS = [...DIRECT_CHECKOUT_SKUS, ...COR_IESU_ASSISTED_SKUS, ...ACCESSORY_SKUS, ...MONTE_CARMELO_SKUS];
+var approvedSaleVariant = (sku, price) => approvedDirectVariant(sku, price) || approvedCorIesuAssistedVariant(sku, price) || approvedAccessoryVariant(sku, price) || approvedMonteCarmeloVariant(sku, price);
 async function authorizedTestCheckout(request, env) {
   const header = request.headers.get("Authorization") || "";
   if (!header.startsWith("Bearer ") || header.length > 512) return false;
@@ -2538,13 +2600,16 @@ var index_default = {
         for (const sku of ALL_DIRECT_SKUS) {
           const variant = await loadVariant(env.DB, sku);
           if (!variant || variant.product_enabled !== 1 || variant.product_verified !== 1 || variant.available !== 1 || !approvedSaleVariant(sku, variant.price_cents)) continue;
+          if (isMonteCarmeloSku(sku) && !await loadMonteCarmeloCost(env.DB, sku)) continue;
           if (isAccessorySku(sku) && !await loadApprovedAccessoryCost(env.DB, sku)) continue;
           try {
             shippingPayload("01001000", [{ sku, quantity: 1 }], env.VAVI_SHIPPING_PRODUCTS_JSON);
             availableSkus.push(sku);
           } catch (error) {
             if (!(error instanceof CatalogError) || error.code !== "shipping_product_unverified" || !canQuotePublishedPackage(sku)) continue;
-            if (isCorIesuAssistedSku(sku)) {
+            if (isMonteCarmeloSku(sku)) {
+              if (await loadMonteCarmeloCost(env.DB, sku)) availableSkus.push(sku);
+            } else if (isCorIesuAssistedSku(sku)) {
               if (await loadCorIesuAssistedCost(env.DB, sku)) availableSkus.push(sku);
             } else if (isAccessorySku(sku)) {
               if (await loadApprovedAccessoryCost(env.DB, sku)) availableSkus.push(sku);
@@ -2795,7 +2860,7 @@ var index_default = {
           throw new CatalogError("invalid_sku", "Produto inv\xE1lido.", 422);
         if (!Object.hasOwn(SALVE_REGINA_VARIANTS, sku)) {
           const registered = env.DB?.prepare && await loadVariant(env.DB, sku);
-          if (!registered || isAccessorySku(sku) && !await loadObservedAccessoryCost(env.DB, sku) || !approvedSaleVariant(sku, registered.price_cents) || isCorIesuAssistedSku(sku) && registered.available !== 1)
+          if (!registered || isAccessorySku(sku) && !await loadObservedAccessoryCost(env.DB, sku) || !approvedSaleVariant(sku, registered.price_cents) || (isCorIesuAssistedSku(sku) || isMonteCarmeloSku(sku)) && registered.available !== 1 || isMonteCarmeloSku(sku) && (registered.product_enabled !== 1 || registered.product_verified !== 1 || !await loadMonteCarmeloCost(env.DB, sku)))
             throw new CatalogError("unavailable_product", "Produto ainda sem cadastro completo.", 409);
         }
         const diagnostic = body?.diagnose === true ? {} : null;
@@ -2812,7 +2877,9 @@ var index_default = {
           if (!(error instanceof CatalogError) || error.code !== "shipping_product_unverified" || !canQuotePublishedPackage(sku) || !env.DB?.prepare)
             throw error;
           let unitCostCents;
-          if (isCorIesuAssistedSku(sku)) {
+          if (isMonteCarmeloSku(sku)) {
+            unitCostCents = await loadMonteCarmeloCost(env.DB, sku);
+          } else if (isCorIesuAssistedSku(sku)) {
             unitCostCents = await loadCorIesuAssistedCost(env.DB, sku);
           } else if (isAccessorySku(sku)) {
             unitCostCents = await loadObservedAccessoryCost(env.DB, sku);
@@ -2870,6 +2937,7 @@ var index_default = {
         const zipCode = normalizeZip(body.zipCode);
         const items = normalizeCart(body);
         assertCorIesuSingleItem(items);
+        assertMonteCarmeloSingleItem(items);
         assertAccessorySingleItem(items);
         const resolved = [];
         for (const line of items) {
