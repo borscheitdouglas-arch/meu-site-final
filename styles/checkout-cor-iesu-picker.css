@@ -166,7 +166,7 @@ body.checkout-single-modern .checkout-summary .total p.checkout-summary-variant 
   color:#efd09a;
   font-size:12px;
 }
-@media(min-width:881px){
+/* Seletor claro em qualquer largura, em continuidade com o carrinho. */
   body.checkout-single-modern #sale-checkout .checkout-variant-picker {
     border-color:#e7dfd2;
   }
@@ -181,10 +181,10 @@ body.checkout-single-modern .checkout-summary .total p.checkout-summary-variant 
   }
   body.checkout-single-modern #sale-checkout .checkout-variant-picker label.checkout-color-choice:has(input:checked),
   body.checkout-single-modern #sale-checkout .checkout-variant-picker label.checkout-size-choice:has(input:checked) {
-    background:#edf4f0;
-    border-color:#1d5654;
+    background:#faf3e4;
+    border-color:#bf9c60;
     color:#153e43;
-    box-shadow:inset 0 0 0 1px #1d5654,0 3px 10px rgba(20,70,64,.08);
+    box-shadow:inset 0 0 0 1px #bf9c60,0 3px 10px rgba(20,70,64,.08);
   }
   body.checkout-single-modern .checkout-color-swatch {
     border-color:#fff;
@@ -201,7 +201,6 @@ body.checkout-single-modern .checkout-summary .total p.checkout-summary-variant 
     background:#f6f4ed;border-color:#ded9ce;color:#637473;
   }
   body.checkout-single-modern .checkout-fixed-variant strong {color:#1d4549;}
-}
 @media(max-width:560px){
   body.checkout-single-modern .checkout-color-options {
     grid-template-columns:repeat(2,minmax(0,1fr));
