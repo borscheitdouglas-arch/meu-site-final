@@ -878,10 +878,10 @@
         proceed.textContent=units>1?
           'Revisar '+units+' '+unitLabel+(units===1?'':'s'):
           isCorIesuShirt||approved?'Comprar agora':
-          configured?'Consultar disponibilidade':'Tamanho indisponível';
+          configured?'Comprar agora':'Tamanho indisponível';
         add.disabled=isPreparation||!configured||!validUnits||!window.Cart;
         proceed.disabled=isPreparation||!configured||!validUnits||
-          (units>1&&!window.Cart)||(!isCorIesuShirt&&!window.Cart);
+          (units>1&&!window.Cart);
         if(!isPreparation){
           productStatus.textContent=!configured?'Variação em preparação':
             approved||isCorIesuShirt?'Produção sob demanda':'Disponibilidade conferida no checkout';
@@ -891,7 +891,7 @@
       };
       if(!isPreparation){
         fetch(API+'/api/checkout/live/readiness',{
-          mode:'cors',cache:'no-store',signal:AbortSignal.timeout(8000)
+          mode:'cors',cache:'no-store',signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(18000):undefined
         }).then(response=>response.ok?response.json():null).then(data=>{
           if(data?.checkoutEnabled!==true||!Array.isArray(data.availableSkus))return;
           data.availableSkus.forEach(code=>{
@@ -960,13 +960,9 @@
           );
           return;
         }
-        if(approvedSkus.has(selected.sku)){
-          window.location.assign(isShirt?
-            '/pages/checkout-salve-regina.html?size='+encodeURIComponent(selected.code):
-            '/pages/checkout-salve-regina.html?sku='+encodeURIComponent(selected.sku));
-        }else{
-          putInCart(true);
-        }
+        window.location.assign(isShirt?
+          '/pages/checkout-salve-regina.html?size='+encodeURIComponent(selected.code):
+          '/pages/checkout-salve-regina.html?sku='+encodeURIComponent(selected.sku));
       });
       // Carrinho já está acessível no cabeçalho da loja; remover link repetido.
       // Mesma ordem em todas as fichas: quantidade e compra antes do frete.
