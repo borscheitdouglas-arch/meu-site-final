@@ -1,0 +1,61 @@
+name: Monte Carmelo — homologação isolada
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/monte-carmelo-homologacao.yml'
+      - 'integrations/vavi-worker/src/monte-carmelo-assist.js'
+      - 'pages/produto-camiseta-monte-carmelo.html'
+      - 'content/drafts/monte-carmelo-launch.json'
+      - 'sitemap.xml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verificar arquivos da galeria e cadastro
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path('content/drafts/monte-carmelo-launch.json').read_text())
+          v=d['catalogEntry']['variants']
+          assert len(v)==40 and len({x['sku'] for x in v})==40
+          assert all(x['priceCents']==10990 for x in v)
+          base=Path('assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja')
+          images=sorted(base.glob('*.webp'))
+          assert len(images)==9
+          for p in images:
+              b=p.read_bytes()
+              assert b[:4]==b'RIFF' and b[8:12]==b'WEBP', p
+          print('9 WebP e 40 variantes verificadas')
+          PY
+      - name: Diagnosticar sitemap sem alterar o repositório
+        run: |
+          cp sitemap.xml /tmp/sitemap-original.xml
+          python3 tools/generate_sitemap.py
+          diff -u /tmp/sitemap-original.xml sitemap.xml || true
+      - name: Consultar frete real na versão isolada, sem pedidos
+        run: |
+          curl --fail-with-body --silent --show-error --max-time 75 'https://5f92160f-douglas-loja-api.liturgia-gregoriano.workers.dev/monte-carmelo-freight-check-98' -o /tmp/freight.json
+          python3 - <<'PY'
+          import json
+          d=json.load(open('/tmp/freight.json'))
+          assert d.get('createsPayment') is False and d.get('createsOrder') is False
+          print(json.dumps(d,ensure_ascii=False))
+          assert d.get('ok') is True, 'Frete ainda não homologado'
+          PY
+      - name: Conferir disponibilidade do checkout existente sem cobrança
+        run: |
+          curl --fail --silent --show-error --max-time 30 'https://douglas-loja-api.liturgia-gregoriano.workers.dev/api/checkout/live/readiness' -o /tmp/readiness.json
+          python3 - <<'PY'
+          import json
+          d=json.load(open('/tmp/readiness.json'))
+          assert d.get('checkoutEnabled') is True
+          assert d.get('paymentProvider')=='infinitepay'
+          assert not any(s.startswith('monte-carmelo-') for s in d.get('availableSkus',[]))
+          print('Checkout atual disponível; novo produto ainda bloqueado.')
+          PY
