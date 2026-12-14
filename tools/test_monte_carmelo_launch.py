@@ -50,7 +50,7 @@ def main():
             url=base+'/pages/produto-camiseta-monte-carmelo.html'
             page.goto(url,wait_until='networkidle')
             expect(page.locator('.shop-single-color-choice')).to_have_count(3)
-            expect(page.locator('.shop-single-thumb')).to_have_count(9)
+            expect(page.locator('.shop-single-thumb')).to_have_count(12)
             expect(page.locator('.shop-single-variant-chip')).to_have_count(4)
             expect(page.locator('.shop-single-quantity-input')).to_have_attribute('max','1')
             expect(page.get_by_role('button',name='Comprar agora',exact=True)).to_be_enabled()
@@ -67,11 +67,15 @@ def main():
             page.reload(wait_until='networkidle')
             for color in ('preto','off-white','vermelho'):
                 page.get_by_role('button',name='Selecionar cor '+{'preto':'Preta','off-white':'Off-white','vermelho':'Vermelha'}[color],exact=True).click()
+                expect(page.locator('.shop-single-image-clip > img')).to_have_attribute('src',f'/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/cor-{color}.webp')
+                page.wait_for_function("document.querySelector('.shop-single-image-clip > img').naturalWidth > 0")
                 for size in ('P','M','G','GG'):
                     page.locator('.shop-single-variant-chips').get_by_role('button',name=size,exact=True).click()
                     expect(page.get_by_role('button',name='Adicionar ao carrinho',exact=True)).to_be_enabled()
                     expect(page.get_by_role('button',name='Comprar agora',exact=True)).to_be_enabled()
-            page.locator('.shop-single-thumb').nth(4).click()
+            page.locator('.shop-single-thumb').nth(2).click()
+            expect(page.locator('.shop-single-color-selected-name')).to_have_text('Off-white')
+            page.locator('.shop-single-thumb').nth(3).click()
             expect(page.locator('.shop-single-color-selected-name')).to_have_text('Vermelha')
             expect(page.locator('.shop-single-native-select')).to_have_value('GG')
             page.get_by_role('button',name='Ampliar imagem',exact=True).click()
