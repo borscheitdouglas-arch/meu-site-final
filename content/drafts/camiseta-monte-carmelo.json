@@ -30,17 +30,34 @@
       1448,
       2048
     ],
-    "status": "source_received_not_uploaded"
+    "status": "mockups_generated_original_png_composited"
   },
   "description": "Inspirada no ensinamento espiritual de São João da Cruz, esta camiseta reúne duas composições complementares: na frente, a cruz sobre o Monte Carmelo e a expressão Nada · Todo; nas costas, uma interpretação artística do Monte de Perfeição, que evoca o caminho de desapego e união com Deus.",
   "publication": {
     "enabled": false,
     "requirements": [
-      "Imagens comerciais e mockups fiéis às estampas",
+      "Upload dos nove WebP ao repositório",
       "Mapeamento de variantes e identificadores VAVI",
-      "Validação de frete e preço no backend",
-      "Página de produto, catálogo, carrinho e sitemap",
+      "Validação do preço e frete no backend",
+      "Integração do card, página, carrinho e sitemap",
       "Testes sem cobrança real"
+    ]
+  },
+  "gallery": {
+    "status": "prepared_locally_pending_binary_upload",
+    "format": "webp",
+    "aspectRatio": "4:3",
+    "illustrative": true,
+    "images": [
+      "/assets/img/loja/monte-carmelo/00-capa-vitrine.webp",
+      "/assets/img/loja/monte-carmelo/01-masculino-frente.webp",
+      "/assets/img/loja/monte-carmelo/02-masculino-costas.webp",
+      "/assets/img/loja/monte-carmelo/03-feminino-frente.webp",
+      "/assets/img/loja/monte-carmelo/04-feminino-costas.webp",
+      "/assets/img/loja/monte-carmelo/05-detalhe-frente.webp",
+      "/assets/img/loja/monte-carmelo/06-detalhe-costas.webp",
+      "/assets/img/loja/monte-carmelo/07-arte-frontal.webp",
+      "/assets/img/loja/monte-carmelo/08-arte-costas.webp"
     ]
   }
 }
