@@ -115,6 +115,7 @@ export default {
           if(!variant || variant.product_enabled!==1 ||
              variant.product_verified!==1 || variant.available!==1 ||
              !approvedSaleVariant(sku,variant.price_cents))continue;
+          if(isMonteCarmeloSku(sku) && !(await loadMonteCarmeloCost(env.DB,sku)))continue;
           if(isAccessorySku(sku) && !(await loadApprovedAccessoryCost(env.DB,sku)))continue;
           try{
             shippingPayload('01001000',[{sku,quantity:1}],env.VAVI_SHIPPING_PRODUCTS_JSON);
@@ -401,7 +402,7 @@ export default {
              (isAccessorySku(sku) && !(await loadObservedAccessoryCost(env.DB,sku))) ||
              !approvedSaleVariant(sku,registered.price_cents) ||
              ((isCorIesuAssistedSku(sku)||isMonteCarmeloSku(sku)) && registered.available!==1) ||
-             (isMonteCarmeloSku(sku) && !(await loadMonteCarmeloCost(env.DB,sku))))
+             (isMonteCarmeloSku(sku) && (registered.product_enabled!==1 || registered.product_verified!==1 || !(await loadMonteCarmeloCost(env.DB,sku)))))
             throw new CatalogError('unavailable_product','Produto ainda sem cadastro completo.',409);
         }
         const diagnostic=body?.diagnose===true?{}:null;
