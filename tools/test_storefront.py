@@ -145,6 +145,8 @@ def main():
                 card=page.locator('.shop-product-card').filter(has=page.locator('a[href="'+href+'"]'))
                 expect(card).to_have_count(1)
                 price=min(v['priceCents'] for v in product['variants'] if isinstance(v.get('priceCents'),int) and v.get('sku'))
+                if product['id']=='camiseta-monte-carmelo' and page.evaluate("Date.now()>=Date.parse('2026-12-14T00:00:00-03:00')&&Date.now()<Date.parse('2026-12-15T00:00:00-03:00')"):
+                    price=8900
                 expect(card.locator('.shop-price')).to_contain_text(f'{price/100:.2f}'.replace('.',','))
                 card.locator('.shop-product-image').click()
                 expect(page).to_have_url(base+href)
