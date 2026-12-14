@@ -1,0 +1,99 @@
+"""Browser regression for the staged launch. No payment provider receives requests."""
+import json
+import threading
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+
+ROOT=Path(__file__).resolve().parents[1]
+draft=json.loads((ROOT/'content/drafts/monte-carmelo-launch.json').read_text())
+entry={**draft['catalogEntry'],'variants':draft['launchVariants']}
+catalog=json.loads((ROOT/'content/shop-cart-catalog.json').read_text())
+catalog['products']=[p for p in catalog['products'] if p['id']!=entry['id']]+[entry]
+allowed=[v['sku'] for v in entry['variants']]
+
+def main():
+    server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(ROOT)))
+    threading.Thread(target=server.serve_forever,daemon=True).start()
+    base=f'http://127.0.0.1:{server.server_port}'
+    state={'ready':False,'fail':False}
+    calls=[]
+    def route_request(route):
+        url=route.request.url
+        if url.startswith(base+'/content/shop-cart-catalog.json'):
+            route.fulfill(json=catalog)
+        elif url.startswith(base+'/'):
+            route.continue_()
+        elif '/api/checkout/live/readiness' in url:
+            route.fulfill(json={'checkoutEnabled':state['ready'],'availableSkus':allowed if state['ready'] else [],'multiCheckoutEnabled':True},headers={'Access-Control-Allow-Origin':'*'})
+        elif '/api/shipping/preview' in url and route.request.method=='POST':
+            b=route.request.post_data_json
+            calls.append(b)
+            assert b['sku'] in allowed
+            if state['fail']:
+                route.fulfill(status=503,json={'error':'shipping_provider_unavailable'},headers={'Access-Control-Allow-Origin':'*'})
+            else:
+                route.fulfill(json={**b,'provisional':True,'checkoutEnabled':False,'options':[{'id':'test','name':'Transportadora teste','shippingCost':10.67,'deliveryTime':5,'isActive':True}]},headers={'Access-Control-Allow-Origin':'*'})
+        elif route.request.method=='OPTIONS':
+            route.fulfill(status=204,headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'GET,POST,OPTIONS'})
+        else:
+            route.abort()
+    try:
+        with sync_playwright() as p:
+            browser=p.chromium.launch()
+            ctx=browser.new_context(viewport={'width':1280,'height':900})
+            ctx.route('**/*',route_request)
+            page=ctx.new_page()
+            errors=[]
+            page.on('pageerror',lambda e:errors.append(str(e)))
+            url=base+'/pages/produto-camiseta-monte-carmelo.html'
+            page.goto(url,wait_until='networkidle')
+            expect(page.locator('#mc-color option')).to_have_count(3)
+            expect(page.locator('#mc-size option')).to_have_count(4)
+            expect(page.locator('#mc-add')).to_be_disabled()
+            expect(page.locator('#mc-buy')).to_be_disabled()
+            for img in page.locator('img[src*="/monte-carmelo/"]').all():
+                img.evaluate("async e => {await e.decode(); if(!e.naturalWidth) throw Error('image missing')}")
+            for width in (320,390,768,1440):
+                page.set_viewport_size({'width':width,'height':900})
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),width
+            state['ready']=True
+            page.reload(wait_until='networkidle')
+            for color in ('preto','off-white','vermelho'):
+                page.locator('#mc-color').select_option(color)
+                for size in ('P','M','G','GG'):
+                    page.locator('#mc-size').select_option(size)
+                    expect(page.locator('#mc-add')).to_be_enabled()
+                    expect(page.locator('#mc-buy')).to_be_enabled()
+            page.locator('#mc-add').click()
+            expect(page.locator('#mc-status')).to_contain_text('Adicionado')
+            assert page.evaluate("JSON.parse(localStorage.getItem('douglasShopCart_v2'))")==[{'id':entry['id'],'variant':'vermelho-GG','qty':1}]
+            page.goto(base+'/pages/cart.html',wait_until='networkidle')
+            expect(page.locator('a.cart-action-primary')).to_have_attribute('href','/pages/checkout-salve-regina.html?sku=monte-carmelo-vermelho-gg')
+            page.locator('.cart-shipping-form input[name="zipCode"]').fill('01001000')
+            page.locator('.cart-shipping-form button[type="submit"]').click()
+            expect(page.locator('.cart-shipping-choice')).to_have_count(1)
+            assert calls[-1]['sku']=='monte-carmelo-vermelho-gg'
+            page.locator('a.cart-action-primary').click()
+            expect(page.locator('#checkout-product-name')).to_contain_text('Monte Carmelo')
+            expect(page.locator('#checkout-product-name')).to_contain_text('Vermelha · GG')
+            expect(page.locator('#product-amount')).to_contain_text('109,90')
+            expect(page.locator('#checkout-total')).to_contain_text('120,57')
+            state['fail']=True
+            page.locator('input[name="zipCode"]').fill('70040010')
+            page.locator('#ship-quote').click()
+            expect(page.locator('#ship-feedback')).to_contain_text('Não foi possível consultar')
+            expect(page.locator('#pay-now')).to_be_disabled()
+            expect(page.locator('#checkout-total')).to_have_text('A calcular')
+            # No real checkout submission; mixed/quantity restrictions are server-tested.
+            state['ready']=False
+            page.reload(wait_until='networkidle')
+            expect(page.locator('#checkout-container')).to_be_hidden()
+            assert not errors,errors
+            browser.close()
+            print('PASS: 12 escolhas, galeria, carrinho, frete simulado, total e falha segura')
+    finally:
+        server.shutdown()
+
+if __name__=='__main__': main()

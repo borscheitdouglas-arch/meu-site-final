@@ -8,6 +8,7 @@ import {createTestPreference} from './payment-preference-client.js';
 import {createInfinitePayCheckout} from './infinitepay-client.js';
 import {validateBuyerDetails,encryptDelivery,storeEncryptedDelivery} from './delivery-repository.js';
 
+import {MONTE_CARMELO_SKUS,isMonteCarmeloSku,approvedMonteCarmeloVariant,loadMonteCarmeloCost,assertMonteCarmeloSingleItem} from './monte-carmelo-assist.js';
 const SITE='https://www.douglasassumpcao.com.br';
 const NOTIFY='https://douglas-loja-api.liturgia-gregoriano.workers.dev/api/payments/live-webhook';
 const NOTIFY_INFINITE='https://douglas-loja-api.liturgia-gregoriano.workers.dev/api/payments/infinitepay-webhook';
@@ -35,10 +36,11 @@ export async function createCheckoutLive(env,body,deps={}) {
   const items=normalizeCart(body);
   if(items.some(line=>!DIRECT_CHECKOUT_SKUS.includes(line.sku) &&
     !COR_IESU_ASSISTED_SKUS.includes(line.sku) &&
-    !ACCESSORY_SKUS.includes(line.sku)))
+    !ACCESSORY_SKUS.includes(line.sku) && !MONTE_CARMELO_SKUS.includes(line.sku)))
     throw new CatalogError('live_product_unavailable','Produto não aprovado para venda.',409);
   // Sem validação de embalagem conjunta, nunca cobrar frete de vários itens Cor Iesu.
   assertCorIesuSingleItem(items);
+  assertMonteCarmeloSingleItem(items);
   assertAccessorySingleItem(items);
   const multiple=items.length!==1 || items[0].quantity!==1;
   if(multiple && env.LIVE_MULTICART_CHECKOUT_ENABLED!=='true')
@@ -57,13 +59,15 @@ export async function createCheckoutLive(env,body,deps={}) {
   // A lista interna não aprova o fornecedor: quoteCart exige enabled/verified/available.
   if(!quote.lines.every(line=>approvedDirectVariant(line.sku,line.unitPriceCents) ||
      approvedCorIesuAssistedVariant(line.sku,line.unitPriceCents) ||
-     approvedAccessoryVariant(line.sku,line.unitPriceCents)) ||
+     approvedAccessoryVariant(line.sku,line.unitPriceCents)||approvedMonteCarmeloVariant(line.sku,line.unitPriceCents)) ||
      quote.subtotalCents!==quote.lines.reduce((sum,line)=>sum+line.totalCents,0))
     throw new CatalogError('live_price_unapproved','Preço dos produtos precisa ser revisado.',503);
 
   // Nem mesmo uma configuração logística completa substitui a verificação
   // de design/variante e custo homologados no D1 para estes acessórios.
   for(const line of quote.lines){
+    if(isMonteCarmeloSku(line.sku) && !(await loadMonteCarmeloCost(env.DB,line.sku)))
+      throw new CatalogError('shipping_product_unverified','Monte Carmelo aguardando homologação.',409);
     if(isAccessorySku(line.sku) && !(await loadApprovedAccessoryCost(env.DB,line.sku)))
       throw new CatalogError('shipping_product_unverified','Acessório aguardando homologação do fornecedor.',409);
   }
@@ -105,7 +109,9 @@ export async function createCheckoutLive(env,body,deps={}) {
         error.code!=='shipping_product_unverified' ||
         !canQuotePublishedPackage(sku))throw error;
       let unitCostCents;
-      if(isCorIesuAssistedSku(sku)){
+      if(isMonteCarmeloSku(sku)){
+        unitCostCents=await loadMonteCarmeloCost(env.DB,sku);
+      }else if(isCorIesuAssistedSku(sku)){
         // Rascunho VAVI: SKU interno e design D000007, sem fingir SKU da fábrica.
         unitCostCents=await loadCorIesuAssistedCost(env.DB,sku);
       }else if(isAccessorySku(sku)){

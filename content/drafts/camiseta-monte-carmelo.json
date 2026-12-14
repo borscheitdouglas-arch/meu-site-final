@@ -1,0 +1,143 @@
+{
+  "status": "draft",
+  "id": "camiseta-monte-carmelo",
+  "title": "Camiseta Monte Carmelo — São João da Cruz",
+  "category": "camisetas",
+  "priceCents": 10990,
+  "currency": "BRL",
+  "baseProduct": {
+    "name": "Camiseta Unissex Algodão 30.1 Penteado",
+    "supplierSku": "0000001",
+    "designCode": "D000012"
+  },
+  "sizes": [
+    "P",
+    "M",
+    "G",
+    "GG"
+  ],
+  "colors": {
+    "status": "pending_supplier_confirmation",
+    "confirmedFromScreenshot": [
+      "preto",
+      "off-white",
+      "vermelho"
+    ],
+    "provisionalNames": [
+      "Azul-marinho",
+      "Verde-musgo",
+      "Cinza mescla",
+      "Cinza chumbo",
+      "Caramelo",
+      "Marrom",
+      "Vinho"
+    ]
+  },
+  "artwork": {
+    "front": "Nada · Todo — Monte Carmelo",
+    "back": "Monte de Perfeição",
+    "sourceDimensions": [
+      1448,
+      2048
+    ],
+    "status": "mockups_generated_original_png_composited"
+  },
+  "description": "Inspirada no ensinamento espiritual de São João da Cruz, esta camiseta reúne duas composições complementares: na frente, a cruz sobre o Monte Carmelo e a expressão Nada · Todo; nas costas, uma interpretação artística do Monte de Perfeição, que evoca o caminho de desapego e união com Deus.",
+  "publication": {
+    "enabled": false,
+    "requirements": [
+      "Upload dos nove WebP ao repositório",
+      "Mapeamento de variantes e identificadores VAVI",
+      "Validação do preço e frete no backend",
+      "Integração do card, página, carrinho e sitemap",
+      "Testes sem cobrança real"
+    ]
+  },
+  "gallery": {
+    "status": "nine_webp_files_verified_on_branch",
+    "format": "webp",
+    "aspectRatio": "4:3",
+    "illustrative": true,
+    "images": [
+      "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/00-capa-vitrine.webp",
+      "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/01-masculino-frente.webp",
+      "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/02-masculino-costas.webp",
+      "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/03-feminino-frente.webp",
+      "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/04-feminino-costas.webp",
+      "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/05-detalhe-frente.webp",
+      "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/06-detalhe-costas.webp",
+      "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/07-arte-frontal.webp",
+      "/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/08-arte-costas.webp"
+    ]
+  },
+  "supplierIntegration": {
+    "mode": "fulfillment_only",
+    "supplierRetailPrice": "leave_unset",
+    "storePriceCents": 10990,
+    "designCode": "D000012",
+    "confirmedVariants": [
+      {
+        "color": "preto",
+        "size": "P",
+        "supplierVariantCode": "0000007"
+      },
+      {
+        "color": "preto",
+        "size": "M",
+        "supplierVariantCode": "0000008"
+      },
+      {
+        "color": "preto",
+        "size": "G",
+        "supplierVariantCode": "0000009"
+      },
+      {
+        "color": "preto",
+        "size": "GG",
+        "supplierVariantCode": "0000010"
+      },
+      {
+        "color": "off-white",
+        "size": "P",
+        "supplierVariantCode": "0000012"
+      },
+      {
+        "color": "off-white",
+        "size": "M",
+        "supplierVariantCode": "0000013"
+      },
+      {
+        "color": "off-white",
+        "size": "G",
+        "supplierVariantCode": "0000014"
+      },
+      {
+        "color": "off-white",
+        "size": "GG",
+        "supplierVariantCode": "0000015"
+      },
+      {
+        "color": "vermelho",
+        "size": "P",
+        "supplierVariantCode": "0000032"
+      },
+      {
+        "color": "vermelho",
+        "size": "M",
+        "supplierVariantCode": "0000033"
+      },
+      {
+        "color": "vermelho",
+        "size": "G",
+        "supplierVariantCode": "0000034"
+      },
+      {
+        "color": "vermelho",
+        "size": "GG",
+        "supplierVariantCode": "0000035"
+      }
+    ],
+    "note": "Não cadastrar preço de venda no fornecedor. Confirmar mecanismo existente de cotação e produção sem catálogo de revenda.",
+    "costStorage": "private D1 only"
+  }
+}

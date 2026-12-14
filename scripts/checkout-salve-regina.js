@@ -12,6 +12,7 @@
   // Somente produtos cadastrados pela loja. Query string nunca define preço.
   // Backend valida novamente SKU, preço, aprovação comercial e frete.
   const extras=Object.freeze({
+    ...Object.fromEntries([["monte-carmelo-preto-p","Preta · P"],["monte-carmelo-preto-m","Preta · M"],["monte-carmelo-preto-g","Preta · G"],["monte-carmelo-preto-gg","Preta · GG"],["monte-carmelo-off-white-p","Off-white · P"],["monte-carmelo-off-white-m","Off-white · M"],["monte-carmelo-off-white-g","Off-white · G"],["monte-carmelo-off-white-gg","Off-white · GG"],["monte-carmelo-vermelho-p","Vermelha · P"],["monte-carmelo-vermelho-m","Vermelha · M"],["monte-carmelo-vermelho-g","Vermelha · G"],["monte-carmelo-vermelho-gg","Vermelha · GG"]].map(([sku,label])=>[sku,{title:'Camiseta Monte Carmelo — '+label,detail:'DTF em duas áreas · Nada · Todo / Monte de Perfeição',price:10990,image:'/assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja/00-capa-vitrine.webp'}])),
     'caneca-salve-regina-preta':{
       title:'Caneca Salve Regina — Partitura Gregoriana',
       detail:'Caneca com partitura gregoriana',price:4990,
@@ -192,7 +193,7 @@
       form.querySelector('#checkout-summary-variant').textContent=
         picker.label().replace('Camiseta Cor Iesu Sacratissimum — ','');
     }
-    if(!extra){
+    if(!extra && !previewOnly){
       // O endpoint já confere somente as variações com frete homologado.
       // Não permitir selecionar tamanhos cuja compra real falharia depois.
       const permitted=new Set(Array.isArray(readiness?.availableSkus)?

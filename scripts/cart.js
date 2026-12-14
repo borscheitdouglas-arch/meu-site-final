@@ -144,7 +144,7 @@
     }
     const allReady = ready && cart.every(item => readySkus.has(findVariant(catalog.get(item.id),item.variant)?.sku));
     const combined = cart.length > 1 || cart[0].qty > 1;
-    const combinedAllowed = multiReady && cart.every(item => !/^cor-iesu-/.test(findVariant(catalog.get(item.id),item.variant)?.sku || ''));
+    const combinedAllowed = multiReady && cart.every(item => !/^(?:cor-iesu-|monte-carmelo-)/.test(findVariant(catalog.get(item.id),item.variant)?.sku || ''));
     let knownTotal = 0, hasPending = false;
     const wrap = make('div','cart-checkout-layout');
     const list = make('div','cart-items');
@@ -238,7 +238,7 @@
     const multiple=Boolean(ready && multiReady && !single && !hasPending &&
       cart.every(item=>{
         const sku=findVariant(catalog.get(item.id),item.variant)?.sku;
-        return readySkus.has(sku) && !/^cor-iesu-/.test(sku||'');
+        return readySkus.has(sku) && !/^(?:cor-iesu-|monte-carmelo-)/.test(sku||'');
       }));
     let multiPayButton=null;
     if (direct) {
@@ -290,8 +290,8 @@
         ? 'O pagamento está temporariamente indisponível. Seus produtos permanecem no carrinho; tente novamente mais tarde.'
         : unavailable.length
           ? 'Alguns produtos deste carrinho ainda não estão liberados para pagamento. Para comprar os demais, remova temporariamente os itens indicados como sob consulta.'
-          : checkoutForMultiple && cart.some(item=>/^cor-iesu-/.test(findVariant(catalog.get(item.id),item.variant)?.sku||''))
-            ? 'O frete conjunto da coleção Cor Iesu ainda precisa ser validado. Você pode comprar uma unidade separadamente pelos links de cada produto acima.'
+          : checkoutForMultiple && cart.some(item=>/^(?:cor-iesu-|monte-carmelo-)/.test(findVariant(catalog.get(item.id),item.variant)?.sku||''))
+            ? 'O frete conjunto desta coleção ainda precisa ser validado. Você pode comprar uma unidade separadamente pelos links de cada produto acima.'
           : checkoutForMultiple && !multiReady
             ? 'O pagamento de várias unidades ou produtos juntos ainda não está habilitado. Ajuste o carrinho para uma unidade por pedido.'
             : 'Não foi possível liberar o pagamento deste carrinho agora. Revise os itens ou tente novamente.';

@@ -14,8 +14,9 @@ import {processVaviWebhook} from './vavi-webhook.js';
 import {SALVE_REGINA_VARIANTS,approvedVariant,SALVE_REGINA_SKUS,DIRECT_CHECKOUT_SKUS,approvedDirectVariant} from './salve-regina-variants.js';
 import {COR_IESU_ASSISTED_SKUS,approvedCorIesuAssistedVariant,isCorIesuAssistedSku,loadCorIesuAssistedCost,assertCorIesuSingleItem} from './cor-iesu-assist.js';
 import {ACCESSORY_SKUS,approvedAccessoryVariant,isAccessorySku,loadApprovedAccessoryCost,loadObservedAccessoryCost,assertAccessorySingleItem} from './cor-iesu-accessories.js';
-const ALL_DIRECT_SKUS=[...DIRECT_CHECKOUT_SKUS,...COR_IESU_ASSISTED_SKUS,...ACCESSORY_SKUS];
-const approvedSaleVariant=(sku,price)=>approvedDirectVariant(sku,price)||approvedCorIesuAssistedVariant(sku,price)||approvedAccessoryVariant(sku,price);
+import {MONTE_CARMELO_SKUS,isMonteCarmeloSku,approvedMonteCarmeloVariant,loadMonteCarmeloCost,assertMonteCarmeloSingleItem} from './monte-carmelo-assist.js';
+const ALL_DIRECT_SKUS=[...DIRECT_CHECKOUT_SKUS,...COR_IESU_ASSISTED_SKUS,...ACCESSORY_SKUS,...MONTE_CARMELO_SKUS];
+const approvedSaleVariant=(sku,price)=>approvedDirectVariant(sku,price)||approvedCorIesuAssistedVariant(sku,price)||approvedAccessoryVariant(sku,price)||approvedMonteCarmeloVariant(sku,price);
 
 /** Private test checkout only: never enable public or production charges by default. */
 async function authorizedTestCheckout(request, env) {
@@ -114,6 +115,7 @@ export default {
           if(!variant || variant.product_enabled!==1 ||
              variant.product_verified!==1 || variant.available!==1 ||
              !approvedSaleVariant(sku,variant.price_cents))continue;
+          if(isMonteCarmeloSku(sku) && !(await loadMonteCarmeloCost(env.DB,sku)))continue;
           if(isAccessorySku(sku) && !(await loadApprovedAccessoryCost(env.DB,sku)))continue;
           try{
             shippingPayload('01001000',[{sku,quantity:1}],env.VAVI_SHIPPING_PRODUCTS_JSON);
@@ -124,7 +126,9 @@ export default {
             if(!(error instanceof CatalogError) ||
               error.code!=='shipping_product_unverified' ||
               !canQuotePublishedPackage(sku))continue;
-            if(isCorIesuAssistedSku(sku)){
+            if(isMonteCarmeloSku(sku)){
+              if(await loadMonteCarmeloCost(env.DB,sku))availableSkus.push(sku);
+            }else if(isCorIesuAssistedSku(sku)){
               if(await loadCorIesuAssistedCost(env.DB,sku))availableSkus.push(sku);
             }else if(isAccessorySku(sku)){
               if(await loadApprovedAccessoryCost(env.DB,sku))availableSkus.push(sku);
@@ -397,7 +401,8 @@ export default {
           if(!registered ||
              (isAccessorySku(sku) && !(await loadObservedAccessoryCost(env.DB,sku))) ||
              !approvedSaleVariant(sku,registered.price_cents) ||
-             (isCorIesuAssistedSku(sku) && registered.available!==1))
+             ((isCorIesuAssistedSku(sku)||isMonteCarmeloSku(sku)) && registered.available!==1) ||
+             (isMonteCarmeloSku(sku) && (registered.product_enabled!==1 || registered.product_verified!==1 || !(await loadMonteCarmeloCost(env.DB,sku)))))
             throw new CatalogError('unavailable_product','Produto ainda sem cadastro completo.',409);
         }
         const diagnostic=body?.diagnose===true?{}:null;
@@ -414,7 +419,9 @@ export default {
              !canQuotePublishedPackage(sku) || !env.DB?.prepare)
             throw error;
           let unitCostCents;
-          if(isCorIesuAssistedSku(sku)){
+          if(isMonteCarmeloSku(sku)){
+            unitCostCents=await loadMonteCarmeloCost(env.DB,sku);
+          }else if(isCorIesuAssistedSku(sku)){
             unitCostCents=await loadCorIesuAssistedCost(env.DB,sku);
           }else if(isAccessorySku(sku)){
             unitCostCents=await loadObservedAccessoryCost(env.DB,sku);
@@ -463,6 +470,7 @@ export default {
         const zipCode=normalizeZip(body.zipCode);
         const items=normalizeCart(body);
         assertCorIesuSingleItem(items);
+        assertMonteCarmeloSingleItem(items);
         assertAccessorySingleItem(items);
         const resolved=[];
         for(const line of items){

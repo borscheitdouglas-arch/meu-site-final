@@ -336,7 +336,7 @@
   const link = (text,href,cls) => {
     const a=el('a',cls,text);a.href=href;return a;
   };
-  const seoProductIds = new Set(["camiseta-salve-regina","camiseta-cor-iesu-sacratissimum","caneca-salve-regina-preta","caneca-salve-regina-pb","ecobag-salve-regina","bone-cor-iesu-sacratissimum","ecobag-cor-iesu-sacratissimum"]);
+  const seoProductIds = new Set(["camiseta-monte-carmelo","camiseta-salve-regina","camiseta-cor-iesu-sacratissimum","caneca-salve-regina-preta","caneca-salve-regina-pb","ecobag-salve-regina","bone-cor-iesu-sacratissimum","ecobag-cor-iesu-sacratissimum"]);
   const urlFor = product => seoProductIds.has(product.id)
     ? '/pages/produto-'+product.id+'.html'
     : '/pages/produto-loja.html?id='+encodeURIComponent(product.id);
@@ -1074,6 +1074,7 @@
       window.history.replaceState(null,'',url.pathname+url.search+url.hash);
     }
     if(!product){showError('Produto não encontrado ou temporariamente indisponível.');return;}
+    if(product.id==='camiseta-monte-carmelo'){location.replace('/pages/produto-camiseta-monte-carmelo.html');return;}
     // Links antigos com ?id= continuam utilizáveis, mas apontam ao endereço canônico do produto.
     if(!document.body.dataset.shopProductId && seoProductIds.has(product.id) &&
        !document.querySelector('link[rel="canonical"]')){
