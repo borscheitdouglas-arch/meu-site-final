@@ -1,4 +1,4 @@
-"""Regressão visual do checkout individual: desktop modernizado, celular intacto.
+"""Regressão visual do checkout individual: identidade do carrinho em desktop e celular.
 
 Usa ?preview=visual (sem pagamento, sem cotar frete, sem dados pessoais).
 Executa offline em Chromium e WebKit com os estilos reais da página.
@@ -33,7 +33,7 @@ def main():
         with sync_playwright() as playwright:
             for engine in ('chromium', 'webkit'):
                 browser = getattr(playwright, engine).launch(headless=True)
-                for width, height in ((390, 844), (667, 375), (1024, 768), (1440, 900)):
+                for width, height in ((320, 700), (390, 844), (667, 375), (1024, 768), (1440, 900)):
                     context = browser.new_context(
                         viewport={'width': width, 'height': height},
                         has_touch=width < 768,
@@ -83,24 +83,29 @@ def main():
                     }""")
                     assert props['scroll'] <= props['viewport']+2, (engine, width, props)
                     assert props['buttonHeight'] >= 44, (engine, width, props)
+                    assert props['bodyBg'] == 'rgb(245, 242, 236)', (engine, width, props)
+                    assert props['panelBg'] == 'rgb(255, 254, 250)', (engine, width, props)
+                    assert props['panelImage'] == 'none', (engine, width, props)
+                    assert 'linear-gradient' in props['sidebarBg'], props
                     if width >= 881:
-                        assert props['bodyBg'] == 'rgb(245, 242, 236)', (engine, width, props)
-                        assert props['panelBg'] == 'rgb(255, 254, 250)', (engine, width, props)
                         assert props['gridCols'] == 2, (engine, width, props)
                         assert props['left']['right'] <= props['right']['x'], props
                         assert 'linear-gradient' in props['sidebarBg'], props
                     else:
-                        # CSS antigo mantém exatamente seu tema e layout no celular.
-                        assert props['bodyBg'] == 'rgb(183, 100, 54)', (engine, width, props)
                         assert props['gridCols'] == 1, (engine, width, props)
-                        assert 'linear-gradient' in props['panelImage'], props
                     # Nenhuma tentativa de pagamento nem de frete na prévia.
                     assert not [url for url in requests if '/api/pay' in url
                                 or '/api/checkout/live/start' in url
                                 or '/api/shipping/preview' in url], requests
                     print(f'PASS: {engine} checkout {width}px - '
-                          + ('desktop moderno' if width>=881 else 'mobile preservado'),
+                          + ('desktop moderno' if width>=881 else 'mobile claro unificado'),
                           flush=True)
+                    page.goto(base + '/pages/checkout-salve-regina.html?preview=visual&sku=cor-iesu-preto-g', wait_until='domcontentloaded')
+                    expect(page.locator('#sale-checkout')).to_be_visible(timeout=12000)
+                    expect(page.locator('.checkout-color-choice').first).to_be_visible()
+                    assert page.locator('.checkout-color-choice').first.evaluate("el=>getComputedStyle(el).backgroundColor") in ('rgb(255, 253, 249)','rgb(250, 243, 228)'), (engine,width)
+                    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+2'), (engine,width)
+                    expect(page.locator('#pay-now')).to_be_disabled()
                     context.close()
                 browser.close()
     finally:
