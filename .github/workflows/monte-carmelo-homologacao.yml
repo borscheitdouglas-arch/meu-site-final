@@ -24,6 +24,8 @@ jobs:
           d=json.loads(Path('content/drafts/monte-carmelo-launch.json').read_text())
           v=d['catalogEntry']['variants']
           assert len(v)==40 and len({x['sku'] for x in v})==40
+          assert len(d['launchVariants'])==12 and len(d['deferredVariants'])==28
+          assert all(x['sku'].startswith(('monte-carmelo-preto-','monte-carmelo-off-white-','monte-carmelo-vermelho-')) for x in d['launchVariants'])
           assert all(x['priceCents']==10990 for x in v)
           base=Path('assets/img/loja/monte-carmelo/monte-carmelo-imagens-loja')
           images=sorted(base.glob('*.webp'))
@@ -47,6 +49,19 @@ jobs:
           assert d.get('createsPayment') is False and d.get('createsOrder') is False
           print(json.dumps(d,ensure_ascii=False))
           assert d.get('ok') is True, 'Frete ainda não homologado'
+          PY
+      - name: Comparar frete com códigos VAVI de três cores e CEP alternativo
+        if: always()
+        run: |
+          curl --fail-with-body --silent --show-error --max-time 75 'https://3d928346-douglas-loja-api.liturgia-gregoriano.workers.dev/monte-carmelo-98-logistics-recheck' -o /tmp/freight-recheck.json
+          python3 - <<'PY'
+          import json
+          d=json.load(open('/tmp/freight-recheck.json'))
+          assert d.get('createsPayment') is False and d.get('createsOrder') is False
+          assert d.get('packageConfirmed') is False
+          print(json.dumps(d,ensure_ascii=False))
+          assert len(d.get('results',[]))==5
+          assert all(r.get('options') for r in d['results'][:3]), 'Consulta logística ainda incompleta'
           PY
       - name: Conferir disponibilidade do checkout existente sem cobrança
         if: always()
