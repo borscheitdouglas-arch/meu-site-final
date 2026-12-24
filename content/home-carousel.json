@@ -10,6 +10,14 @@
     "cta": "Saiba Mais"
   },
   {
+    "title": "Viderunt omnes",
+    "description": "Natal · Missa do Dia",
+    "category": "Ordinário da Missa",
+    "url": "pages/natal-dia.html",
+    "image": "/assets/img/Carrossel da página inicial/Carrrosel - Tempo do Natal.png",
+    "published": "2026-12-24"
+  },
+  {
     "title": "Alegrai-vos sempre no Senhor",
     "description": "3º Domingo do Advento",
     "category": "Canto de Comunhão",
@@ -62,14 +70,6 @@
     "description": "3º Domingo do Advento",
     "category": "Canto de Entrada",
     "url": "pages/advento-3-entrada.html",
-    "image": "/assets/img/Carrossel da página inicial/Carrrosel - Tempo do Advento.png",
-    "published": "2026-12-09"
-  },
-  {
-    "title": "A Vós Senhor elevo a minha alma",
-    "description": "2º Domingo do Advento",
-    "category": "Canto de Entrada",
-    "url": "pages/advento-2-entrada.html",
     "image": "/assets/img/Carrossel da página inicial/Carrrosel - Tempo do Advento.png",
     "published": "2026-12-09"
   }
